@@ -1,0 +1,12 @@
+{
+  "id": "paragraphs-trade-places",
+  "title": "Autumn Comes First",
+  "prompt": "Move the whole Autumn section above the Winter section, with one blank line between sections.",
+  "syntax": "markdown",
+  "start": "# Beekeeping Year\n\n## Winter\nThe hives are quiet.\nLeave them be.\n\n## Autumn\nHarvest the honey.\nCount the jars.\n\n## Spring\nCheck on the queen.\n",
+  "target": "# Beekeeping Year\n\n## Autumn\nHarvest the honey.\nCount the jars.\n\n## Winter\nThe hives are quiet.\nLeave them be.\n\n## Spring\nCheck on the queen.\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

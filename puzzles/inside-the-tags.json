@@ -1,0 +1,12 @@
+{
+  "id": "inside-the-tags",
+  "title": "The Doors Are Open",
+  "prompt": "The wait is over: both links should now say Open now.",
+  "syntax": "html",
+  "start": "<nav>\n  <a href=\"/today\">Coming soon</a>\n  <a href=\"/week\">Coming soon</a>\n</nav>\n",
+  "target": "<nav>\n  <a href=\"/today\">Open now</a>\n  <a href=\"/week\">Open now</a>\n</nav>\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "comment-it-out",
+  "title": "Greenhouse Closed Today",
+  "prompt": "The greenhouse is closed. Comment out every line below the first with a hash and a space.",
+  "syntax": "sh",
+  "start": "#!/bin/sh\ncd ~/greenhouse\necho \"Watering the orchids\"\n./water.sh --gently\nsleep 60\n./water.sh --again\necho \"They say thanks\"\n",
+  "target": "#!/bin/sh\n# cd ~/greenhouse\n# echo \"Watering the orchids\"\n# ./water.sh --gently\n# sleep 60\n# ./water.sh --again\n# echo \"They say thanks\"\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

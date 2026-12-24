@@ -1,0 +1,12 @@
+{
+  "id": "notes-to-records",
+  "title": "From Notebook to Table",
+  "prompt": "Each note becomes an entry like { name = \"basil\", pots = 3 } with two spaces before it and a comma after it.",
+  "syntax": "lua",
+  "start": "local garden = {\nbasil 3\nmint 12\nthyme 5\nsage 2\nchives 8\n}\n",
+  "target": "local garden = {\n  { name = \"basil\", pots = 3 },\n  { name = \"mint\", pots = 12 },\n  { name = \"thyme\", pots = 5 },\n  { name = \"sage\", pots = 2 },\n  { name = \"chives\", pots = 8 },\n}\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

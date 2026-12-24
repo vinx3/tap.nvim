@@ -1,0 +1,12 @@
+{
+  "id": "cut-to-the-colon",
+  "title": "Hover Over Everything",
+  "prompt": "The hover rule should apply to everything. Delete all of the selector that comes before the colon.",
+  "syntax": "css",
+  "start": "a.nav-link.is-active.is-shiny:hover {\n  color: tomato;\n}\n",
+  "target": ":hover {\n  color: tomato;\n}\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

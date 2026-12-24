@@ -1,0 +1,11 @@
+{
+  "id": "last-track-first",
+  "title": "Play It Backwards",
+  "prompt": "Reverse the playlist, so that the last track comes first.",
+  "start": "Morning Kettle\nRain on the Shed\nThe Slow Snail Waltz\nMoth Disco\nGoodnight, Toaster\n",
+  "target": "Goodnight, Toaster\nMoth Disco\nThe Slow Snail Waltz\nRain on the Shed\nMorning Kettle\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

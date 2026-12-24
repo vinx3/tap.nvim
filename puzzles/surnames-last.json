@@ -1,0 +1,11 @@
+{
+  "id": "surnames-last",
+  "title": "First Names First",
+  "prompt": "Turn every \"Surname, Name\" line into \"Name Surname\", without the comma.",
+  "start": "Thistle, Barnaby\nOkafor, Ngozi\nMarsh, Winifred\nTanaka, Yuki\nAlvarez, Mateo\n",
+  "target": "Barnaby Thistle\nNgozi Okafor\nWinifred Marsh\nYuki Tanaka\nMateo Alvarez\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

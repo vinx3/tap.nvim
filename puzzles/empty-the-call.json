@@ -1,0 +1,12 @@
+{
+  "id": "empty-the-call",
+  "title": "No Arguments, Please",
+  "prompt": "drawRainbow no longer takes any arguments. Remove everything between its parentheses.",
+  "syntax": "javascript",
+  "start": "const sky = openSky();\ndrawRainbow(sky, \"extra bright\", 7, { glitter: true });\nsky.close();\n",
+  "target": "const sky = openSky();\ndrawRainbow();\nsky.close();\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "indent-the-body",
+  "title": "Step Inside, Please",
+  "prompt": "Indent the body of the function by two spaces.",
+  "syntax": "javascript",
+  "start": "function greet(name) {\nconst hello = \"Hi, \" + name;\nwave(hello);\nsmile();\nreturn hello;\n}\n",
+  "target": "function greet(name) {\n  const hello = \"Hi, \" + name;\n  wave(hello);\n  smile();\n  return hello;\n}\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

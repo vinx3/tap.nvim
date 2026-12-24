@@ -1,0 +1,12 @@
+{
+  "id": "inside-the-quotes",
+  "title": "A Warmer Welcome",
+  "prompt": "Make the greeting friendlier: the text between the quotes should read Welcome home.",
+  "syntax": "lua",
+  "start": "local M = {}\nM.greeting = \"Go away, I am napping\"\nreturn M\n",
+  "target": "local M = {}\nM.greeting = \"Welcome home\"\nreturn M\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

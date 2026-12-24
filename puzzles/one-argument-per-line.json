@@ -1,0 +1,12 @@
+{
+  "id": "one-argument-per-line",
+  "title": "Unpack the Picnic",
+  "prompt": "Put each argument on its own line, indented two spaces. The opening line ends at ( and ) gets its own line.",
+  "syntax": "python",
+  "start": "pack_picnic(basket, blanket, lemonade, kite, sunhat)\n",
+  "target": "pack_picnic(\n  basket,\n  blanket,\n  lemonade,\n  kite,\n  sunhat\n)\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

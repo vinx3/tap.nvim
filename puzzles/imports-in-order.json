@@ -1,0 +1,12 @@
+{
+  "id": "imports-in-order",
+  "title": "Alphabet Soup Imports",
+  "prompt": "Put the imports in alphabetical order.",
+  "syntax": "python",
+  "start": "import argparse\nimport random\nimport json\nimport sys\n",
+  "target": "import argparse\nimport json\nimport random\nimport sys\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

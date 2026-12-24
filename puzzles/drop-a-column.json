@@ -1,0 +1,11 @@
+{
+  "id": "drop-a-column",
+  "title": "Moods Are Private",
+  "prompt": "Remove the whole mood column, leaving name and snack still lined up.",
+  "start": "name      mood      snack\nPip       sleepy    seeds\nMarmalade grumpy    tuna\nBruno     bouncy    carrot\n",
+  "target": "name      snack\nPip       seeds\nMarmalade tuna\nBruno     carrot\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

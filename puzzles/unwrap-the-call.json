@@ -1,0 +1,12 @@
+{
+  "id": "unwrap-the-call",
+  "title": "Already a Number",
+  "prompt": "reduce already returns a number here. Remove the Number() wrapper and keep what is inside it.",
+  "syntax": "javascript",
+  "start": "const apples = basket.apples;\nconst total = Number(apples.reduce(add, 0));\nconsole.log(total);\n",
+  "target": "const apples = basket.apples;\nconst total = apples.reduce(add, 0);\nconsole.log(total);\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

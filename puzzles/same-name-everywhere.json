@@ -1,0 +1,11 @@
+{
+  "id": "same-name-everywhere",
+  "title": "A Personal Reminder",
+  "prompt": "Replace each NAME with the name of the person the letter is addressed to.",
+  "start": "Dear Bartholomew,\nYour library book is late, NAME.\nThe otters miss it, NAME.\nPlease hurry, NAME.\n",
+  "target": "Dear Bartholomew,\nYour library book is late, Bartholomew.\nThe otters miss it, Bartholomew.\nPlease hurry, Bartholomew.\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

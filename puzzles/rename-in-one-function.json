@@ -1,0 +1,12 @@
+{
+  "id": "rename-in-one-function",
+  "title": "A Name of Its Own",
+  "prompt": "In perimeter only, rename the variable val to girth. area keeps its names.",
+  "syntax": "python",
+  "start": "def area(w, h):\n    val = w * h\n    return val\n\ndef perimeter(w, h):\n    val = w + h\n    val = val * 2\n    return val\n",
+  "target": "def area(w, h):\n    val = w * h\n    return val\n\ndef perimeter(w, h):\n    girth = w + h\n    girth = girth * 2\n    return girth\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

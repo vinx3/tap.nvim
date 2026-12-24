@@ -1,0 +1,1 @@
+{"id": "plain", "title": "Plain", "prompt": "Never solved by the tests.", "start": "hello world\nsecond line", "target": "not reachable", "cursor": {"line": 0, "col": 0}}

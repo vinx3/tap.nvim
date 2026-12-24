@@ -1,0 +1,1 @@
+{"id": "substitute", "title": "Substitute", "prompt": "Replace foo with bar.", "start": "foo one\nfoo two", "target": "bar one\nbar two", "cursor": {"line": 0, "col": 0}}

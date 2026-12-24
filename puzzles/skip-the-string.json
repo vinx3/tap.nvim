@@ -1,0 +1,12 @@
+{
+  "id": "skip-the-string",
+  "title": "Leave the Alibi Alone",
+  "prompt": "Rename the variable cat to pet. The words inside quotes stay as they are.",
+  "syntax": "lua",
+  "start": "local cat = \"Biscuit\"\nprint(cat .. \" knocks over a vase\")\nprint(\"no cat was blamed\")\nreturn cat\n",
+  "target": "local pet = \"Biscuit\"\nprint(pet .. \" knocks over a vase\")\nprint(\"no cat was blamed\")\nreturn pet\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

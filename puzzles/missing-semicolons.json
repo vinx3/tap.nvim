@@ -1,0 +1,12 @@
+{
+  "id": "missing-semicolons",
+  "title": "Semicolons Before Liftoff",
+  "prompt": "Every line needs a semicolon at its end.",
+  "syntax": "javascript",
+  "start": "const ship = \"Marigold\"\nlet fuel = 3\nfuel = fuel + 2\nlaunch(ship, fuel)\nconsole.log(\"bye, moon\")\n",
+  "target": "const ship = \"Marigold\";\nlet fuel = 3;\nfuel = fuel + 2;\nlaunch(ship, fuel);\nconsole.log(\"bye, moon\");\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

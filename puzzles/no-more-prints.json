@@ -1,0 +1,12 @@
+{
+  "id": "no-more-prints",
+  "title": "Quiet While Brewing",
+  "prompt": "Remove every debug print line. Leave no blank lines behind.",
+  "syntax": "lua",
+  "start": "function brew(pot)\n  print(\"DEBUG start\")\n  pot:heat(90)\n  print(\"DEBUG hot\")\n  pot:add(\"leaves\")\n  print(\"DEBUG leaves in\")\n  pot:steep(3)\n  print(\"DEBUG done?\")\n  return pot\nend\n",
+  "target": "function brew(pot)\n  pot:heat(90)\n  pot:add(\"leaves\")\n  pot:steep(3)\n  return pot\nend\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

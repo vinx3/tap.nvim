@@ -1,0 +1,11 @@
+{
+  "id": "one-long-sentence",
+  "title": "One Long Breath",
+  "prompt": "Join the wrapped sentence into a single line, with one space where each line break was.",
+  "start": "The keeper counts\nthe gulls\nat dawn,\nand one\nis gone.\n",
+  "target": "The keeper counts the gulls at dawn, and one is gone.\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

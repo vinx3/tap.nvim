@@ -1,0 +1,1 @@
+{"id": "repeat", "title": "Repeat", "prompt": "Delete the x characters.", "start": "xxab", "target": "ab   ", "cursor": {"line": 0, "col": 0}}

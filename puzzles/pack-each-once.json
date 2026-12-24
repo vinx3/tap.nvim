@@ -1,0 +1,11 @@
+{
+  "id": "pack-each-once",
+  "title": "Pack Each Thing Once",
+  "prompt": "Sort the packing list alphabetically and keep only one of each item.",
+  "start": "sunscreen\nmap\nwool socks\ntorch\nmap\nsnorkel\ntorch\nsunscreen\nbiscuits\n",
+  "target": "biscuits\nmap\nsnorkel\nsunscreen\ntorch\nwool socks\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

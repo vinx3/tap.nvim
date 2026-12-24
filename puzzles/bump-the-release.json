@@ -1,0 +1,12 @@
+{
+  "id": "bump-the-release",
+  "title": "Bump the Build",
+  "prompt": "The release counter fell behind. Raise build from 41 to 58.",
+  "syntax": "toml",
+  "start": "[app]\nname = \"teapot\"\nbuild = 41\nretries = 3\n",
+  "target": "[app]\nname = \"teapot\"\nbuild = 58\nretries = 3\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

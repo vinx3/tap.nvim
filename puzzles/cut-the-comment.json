@@ -1,0 +1,12 @@
+{
+  "id": "cut-the-comment",
+  "title": "No Further Comment",
+  "prompt": "Remove the comment at the end of the second line. The code stays.",
+  "syntax": "python",
+  "start": "def feed_cat(cat):\n    cat.fill_bowl()  # again, because she insists\n    return cat.purr()\n",
+  "target": "def feed_cat(cat):\n    cat.fill_bowl()\n    return cat.purr()\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

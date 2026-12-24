@@ -1,0 +1,11 @@
+{
+  "id": "uneven-line-ends",
+  "title": "Sold Out Already",
+  "prompt": "The bakery had a busy morning. Add (sold out), after a space, to the end of every line.",
+  "start": "Cinnamon bun\nLemon tart\nRye loaf with caraway\nCroissant\n",
+  "target": "Cinnamon bun (sold out)\nLemon tart (sold out)\nRye loaf with caraway (sold out)\nCroissant (sold out)\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

@@ -1,0 +1,1 @@
+{"id": "insert", "title": "Insert", "prompt": "Add an exclamation mark.", "start": "hello", "target": "hello!", "cursor": {"line": 0, "col": 0}}

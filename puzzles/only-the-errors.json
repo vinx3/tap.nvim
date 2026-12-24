@@ -1,0 +1,11 @@
+{
+  "id": "only-the-errors",
+  "title": "The Robot's Bad Day",
+  "prompt": "Keep only the ERROR lines of the log and remove all the others.",
+  "start": "08:00 INFO  vacuum robot woke up\n08:01 ERROR sock jammed in brush\n08:02 INFO  sock removed\n08:05 WARN  cat climbed aboard\n08:09 ERROR cat refuses to leave\n08:12 INFO  heading to dock\n08:15 ERROR dock occupied by cat\n",
+  "target": "08:01 ERROR sock jammed in brush\n08:09 ERROR cat refuses to leave\n08:15 ERROR dock occupied by cat\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

@@ -1,0 +1,1 @@
+{"id": "macro", "title": "Macro", "prompt": "End every line with a semicolon.", "start": "a\nb\nc", "target": "a;\nb;\nc;\n\n", "cursor": {"line": 0, "col": 0}}

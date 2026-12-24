@@ -1,0 +1,11 @@
+{
+  "id": "double-the-batch",
+  "title": "Double the Batch",
+  "prompt": "Twice as many guests are coming. Double every quantity in the recipe.",
+  "start": "Pancakes for a crowd\nflour: 250 g\nmilk: 400 ml\neggs: 3\nbutter: 40 g\nsugar: 15 g\n",
+  "target": "Pancakes for a crowd\nflour: 500 g\nmilk: 800 ml\neggs: 6\nbutter: 80 g\nsugar: 30 g\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

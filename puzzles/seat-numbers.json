@@ -1,0 +1,11 @@
+{
+  "id": "seat-numbers",
+  "title": "Find Your Seats",
+  "prompt": "All eight tickets say seat 0. Number the seats 1 to 8 from top to bottom.",
+  "start": "Seat 0, the puppet show\nSeat 0, the puppet show\nSeat 0, the puppet show\nSeat 0, the puppet show\nSeat 0, the puppet show\nSeat 0, the puppet show\nSeat 0, the puppet show\nSeat 0, the puppet show\n",
+  "target": "Seat 1, the puppet show\nSeat 2, the puppet show\nSeat 3, the puppet show\nSeat 4, the puppet show\nSeat 5, the puppet show\nSeat 6, the puppet show\nSeat 7, the puppet show\nSeat 8, the puppet show\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "loud-constants",
+  "title": "Shout the Constants",
+  "prompt": "Constants deserve to be loud: write all three constant names in upper case.",
+  "syntax": "javascript",
+  "start": "const max_cookies = 12;\nconst oven_heat = 180;\nconst bake_time = 9;\n",
+  "target": "const MAX_COOKIES = 12;\nconst OVEN_HEAT = 180;\nconst BAKE_TIME = 9;\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

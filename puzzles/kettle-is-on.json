@@ -1,0 +1,11 @@
+{
+  "id": "kettle-is-on",
+  "title": "The Kettle Wakes Up",
+  "prompt": "Someone finally switched the kettle on. Change the word off to on.",
+  "start": "The kitchen kettle is currently off and sulking.\n",
+  "target": "The kitchen kettle is currently on and sulking.\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "underline-the-headings",
+  "title": "Underline the Specials",
+  "prompt": "Underline both headings with = signs, each line exactly as long as its heading.",
+  "start": "Soup of the Day\n\nCarrot and ginger, with a swirl of cream.\n\nTomorrow's Pot\n\nLeek and potato, if the leeks behave.\n",
+  "target": "Soup of the Day\n===============\n\nCarrot and ginger, with a swirl of cream.\n\nTomorrow's Pot\n==============\n\nLeek and potato, if the leeks behave.\n",
+  "cursor": {
+    "line": 0,
+    "col": 0
+  }
+}

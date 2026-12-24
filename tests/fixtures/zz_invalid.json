@@ -1,0 +1,1 @@
+{"id": "invalid", "title": "Invalid", "prompt": "Cursor is outside the text.", "start": "a", "target": "b", "cursor": {"line": 5, "col": 0}}

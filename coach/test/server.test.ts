@@ -53,7 +53,7 @@ test("last_attempt describes the newest solve", async () => {
   player.send("xxxxxx");
   await player.until("return vim.api.nvim_win_get_config(0).relative ~= ''");
   player.send("q");
-  await player.until("return require('fewerkeys.session').current == nil");
+  await player.until("return require('tap.session').current == nil");
   const r = await call("last_attempt");
   assert.equal(r.error, false, r.text);
   const a = JSON.parse(r.text);
@@ -92,7 +92,7 @@ test("show_suggestion refuses a busy player", async () => {
   let r = await show("dw");
   assert.match(r.text, /busy/, "unsolved puzzle");
   assert.deepEqual(floats(), []);
-  player.lua("vim.cmd('FewerKeys quit')");
+  player.lua("vim.cmd('Tap quit')");
   for (const [keys, mode] of [
     ["i", "i"],
     ["v", "v"],
@@ -141,9 +141,9 @@ test("<C-c> is refused by both tools", async () => {
 async function solve(keys: string) {
   await player.open("cut");
   player.send(keys);
-  await player.until("return require('fewerkeys.session').current.float_win ~= nil");
+  await player.until("return require('tap.session').current.float_win ~= nil");
   player.send("q");
-  await player.until("return require('fewerkeys.session').current == nil");
+  await player.until("return require('tap.session').current == nil");
 }
 
 test("the float names the puzzle", async () => {

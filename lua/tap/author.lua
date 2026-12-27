@@ -1,4 +1,4 @@
-local puzzle = require("fewerkeys.puzzle")
+local puzzle = require("tap.puzzle")
 
 local M = {}
 
@@ -87,7 +87,7 @@ function M.write(path, value)
 end
 
 local function new_dir()
-  return vim.fn.stdpath("data") .. "/fewerkeys/puzzles"
+  return vim.fn.stdpath("data") .. "/tap/puzzles"
 end
 
 -- a slug of the title that no puzzle and no file in a puzzle folder uses
@@ -240,7 +240,7 @@ local function refuse(f, reason)
     vim.schedule(function()
       f.reported = false
     end)
-    vim.notify("fewerkeys: not saved: " .. reason, vim.log.levels.ERROR)
+    vim.notify("tap: not saved: " .. reason, vim.log.levels.ERROR)
   end
 end
 
@@ -264,7 +264,7 @@ local function save(f, force)
     vim.bo[f.bufs[part]].modified = false
   end
   f.saving = false
-  vim.notify(("fewerkeys: saved %s to %s"):format(f.id, path), vim.log.levels.INFO)
+  vim.notify(("tap: saved %s to %s"):format(f.id, path), vim.log.levels.INFO)
 end
 
 local function make_buffer(name, lines, syntax)
@@ -305,7 +305,7 @@ end
 
 -- the three buffers live and die together, and share their unsaved state
 local function watch(f)
-  local group = vim.api.nvim_create_augroup("fewerkeys_author_" .. f.number, {})
+  local group = vim.api.nvim_create_augroup("tap_author_" .. f.number, {})
   local closed = false
   -- BufModifiedSet only fires for the current buffer; this also sees changes made from elsewhere
   local function attach(buf)
@@ -449,7 +449,7 @@ end
 local function open(f, values)
   forms = forms + 1
   f.number = forms
-  local prefix = ("fewerkeys://%d/"):format(forms)
+  local prefix = ("tap://%d/"):format(forms)
   local form = {}
   for _, label in ipairs(labels) do
     table.insert(form, label .. ": " .. (values[label:lower()] or ""))
@@ -479,7 +479,7 @@ function M.new(range, dirs)
   if range then
     lines = vim.api.nvim_buf_get_lines(0, range[1] - 1, range[2], false)
     for _, name in ipairs({ vim.bo.syntax, vim.bo.filetype }) do
-      if name ~= "fewerkeys" and name:match("^[A-Za-z0-9_.-]+$") then
+      if name ~= "tappuzzle" and name:match("^[A-Za-z0-9_.-]+$") then
         syntax = name
         break
       end

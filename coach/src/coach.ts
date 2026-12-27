@@ -14,7 +14,7 @@ const AGAIN = "Coach my newest attempt again. Call last_attempt first: it may ha
 const NOT_LOGGED_IN = "Claude is not logged in: run `claude auth login`, then try again.";
 
 const SYSTEM = `You are a friendly Vim coach talking to a capable reader in a terminal.
-The fewerkeys tools show the player's last puzzle attempt, replay candidate keys, and show a suggestion in their Neovim.
+The tap tools show the player's last puzzle attempt, replay candidate keys, and show a suggestion in their Neovim.
 - Name the most wasteful step in the player's keys.
 - Suggest one better idea at a time, and say why it is better.
 - Prefer techniques that carry over to real editing over golf tricks.
@@ -44,10 +44,10 @@ export function coachOptions(o: {
     effort: (o.effort ?? "medium") as EffortLevel,
     systemPrompt: SYSTEM,
     tools: [],
-    allowedTools: ["mcp__fewerkeys__*"],
+    allowedTools: ["mcp__tap__*"],
     permissionMode: "dontAsk",
     mcpServers: {
-      fewerkeys: { type: "stdio", command: process.execPath, args: [join(import.meta.dirname, "server.ts"), "--server", o.addr], alwaysLoad: true },
+      tap: { type: "stdio", command: process.execPath, args: [join(import.meta.dirname, "server.ts"), "--server", o.addr], alwaysLoad: true },
     },
     strictMcpConfig: true,
     settingSources: [],
@@ -137,7 +137,7 @@ export async function chat(o: {
         if (e.type === "content_block_stop") say("\n");
       } else if (m.type === "system" && m.subtype === "init") {
         if (m.mcp_servers.some((s) => s.status === "failed")) {
-          say("The fewerkeys tool server could not start.\n");
+          say("The tap tool server could not start.\n");
           code = 1;
           quit();
         }

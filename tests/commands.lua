@@ -1,9 +1,9 @@
 -- nvim --headless -u NONE -l tests/commands.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local tmp = vim.fn.tempname()
-local mine = tmp .. "/nvim/fewerkeys/puzzles"
+local mine = tmp .. "/nvim/tap/puzzles"
 local shared = tmp .. "/shared"
-local data = tmp .. "/nvim/fewerkeys"
+local data = tmp .. "/nvim/tap"
 
 local passed, failed, ch = 0, 0, nil
 
@@ -60,10 +60,10 @@ local function spawn(tz)
     vim.o.columns, vim.o.lines = 100, 40
     vim.opt.runtimepath:prepend(root)
     vim.cmd("syntax on")
-    vim.cmd("runtime plugin/fewerkeys.lua")
+    vim.cmd("runtime plugin/tap.lua")
     _G.notes = {}
     vim.notify = function(msg, level) table.insert(_G.notes, { msg = msg, level = level }) end
-    require("fewerkeys").setup({ puzzle_dirs = { shared, mine } })
+    require("tap").setup({ puzzle_dirs = { shared, mine } })
   ]], root, shared, mine)
 end
 
@@ -147,7 +147,7 @@ local function form_bufs()
   return lua([[
     local out = {}
     for _, b in ipairs(vim.api.nvim_list_bufs()) do
-      local part = vim.api.nvim_buf_get_name(b):match("fewerkeys://%d+/(%a+)$")
+      local part = vim.api.nvim_buf_get_name(b):match("tap://%d+/(%a+)$")
       if part then out[part] = b end
     end
     return out
@@ -192,7 +192,7 @@ end
 
 local function session()
   return lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     if not s then return { open = false } end
     return { open = true, id = s.puzzle.id, solved = s.solved, count = #s.keys,
       cursor = vim.api.nvim_win_get_cursor(s.play_win),
@@ -202,8 +202,8 @@ end
 
 local function leftovers()
   return lua([[
-    local bufs = vim.tbl_filter(function(b) return vim.api.nvim_buf_get_name(b):match("fewerkeys://") end, vim.api.nvim_list_bufs())
-    local au = vim.tbl_filter(function(a) return (a.group_name or ""):match("^fewerkeys") end, vim.api.nvim_get_autocmds({}))
+    local bufs = vim.tbl_filter(function(b) return vim.api.nvim_buf_get_name(b):match("tap://") end, vim.api.nvim_list_bufs())
+    local au = vim.tbl_filter(function(a) return (a.group_name or ""):match("^tap") end, vim.api.nvim_get_autocmds({}))
     return { #bufs, #au, #vim.api.nvim_list_tabpages() }
   ]])
 end
@@ -214,7 +214,7 @@ test("new from a visual selection: saved, loads, plays and solves with the saved
     vim.bo.filetype = "lua"
     vim.api.nvim_win_set_cursor(0, { 2, 0 })
   ]])
-  input("Vj:FewerKeys new<CR>")
+  input("Vj:Tap new<CR>")
   wait_for("form", function()
     return form_bufs().target ~= nil
   end)
@@ -261,7 +261,7 @@ test("new from a visual selection: saved, loads, plays and solves with the saved
 ]], text, "file")
 
   cmd("tabclose")
-  cmd("FewerKeys change-the-b")
+  cmd("Tap change-the-b")
   wait_for("puzzle", function()
     return session().open and session().count == 0
   end)
@@ -273,7 +273,7 @@ test("new from a visual selection: saved, loads, plays and solves with the saved
 end)
 
 test("new without a range: empty; saving again updates the same file under the same id", function()
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local b = form_bufs()
   eq({ "Title: ", "Prompt: ", "Syntax: " }, get(b.form), "form")
   eq({ "" }, get(b.start), "start")
@@ -297,7 +297,7 @@ test("new without a range: empty; saving again updates the same file under the s
 end)
 
 test("the start cursor is saved by :wa from another tab page", function()
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local b = fill("Far", "P.", "", { "abc", "def" }, { "b" })
   focus(b.start)
   input("2G$")
@@ -313,7 +313,7 @@ test("the start cursor is saved by :wa from another tab page", function()
 end)
 
 test("invalid forms write nothing, say why once and stay modified", function()
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local cases = {
     { { "", "P.", "", { "a" }, { "b" } }, "title" },
     { { "T", "", "", { "a" }, { "b" } }, "prompt" },
@@ -342,7 +342,7 @@ test("invalid forms write nothing, say why once and stay modified", function()
 end)
 
 test("a failed write leaves the old file intact", function()
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local b = fill("Keep", "P.", "", { "a" }, { "b" })
   save(b)
   clear_notes()
@@ -359,7 +359,7 @@ test("a failed write leaves the old file intact", function()
 end)
 
 test(":q warns with unsaved changes; closing the form leaves nothing behind", function()
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local b = form_bufs()
   focus(b.start)
   input("iab<Esc>")
@@ -377,14 +377,14 @@ test(":q warns with unsaved changes; closing the form leaves nothing behind", fu
   end)
   -- with nothing unsaved, closing one window closes the whole form
   for _, part in ipairs({ "start", "target", "form" }) do
-    cmd("FewerKeys new")
+    cmd("Tap new")
     focus(form_bufs()[part])
     cmd("q")
     wait_for(part .. " cleanup", function()
       return vim.deep_equal(leftovers(), { 0, 0, 1 })
     end)
   end
-  cmd("FewerKeys new")
+  cmd("Tap new")
   fill("Quit", "P.", "", { "a" }, { "b" })
   focus(form_bufs().target)
   input(":wq<CR>")
@@ -395,7 +395,7 @@ test(":q warns with unsaved changes; closing the form leaves nothing behind", fu
 end)
 
 test(":q still warns after one of two changes is undone", function()
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local b = fill("T", "P.", "", { "a" }, { "b" })
   save(b)
   focus(b.start)
@@ -421,7 +421,7 @@ end)
 test("ids: same title, another folder, and reserved words get a suffix", function()
   add("same")
   for _, title in ipairs({ "Same", "Same", "Edit", "???" }) do
-    cmd("FewerKeys new")
+    cmd("Tap new")
     local b = fill(title, "P.", "", { "a" }, { "b" })
     save(b)
     cmd("tabclose")
@@ -434,7 +434,7 @@ test("edit keeps source, unknown fields, id and file; an untouched save changes 
   local first = vim.fn.glob(root .. "/puzzles/*.json", true, true)[1]
   local file, shipped, own = vim.fs.basename(first), read_file(first), decode(first)
   write_file(shared .. "/" .. file, shipped)
-  cmd("FewerKeys edit " .. own.id)
+  cmd("Tap edit " .. own.id)
   local b = form_bufs()
   eq("Title: " .. own.title, get(b.form)[1], "title")
   eq(vim.split((own.start:gsub("\n$", "")), "\n", { plain = true }), get(b.start), "start")
@@ -445,7 +445,7 @@ test("edit keeps source, unknown fields, id and file; an untouched save changes 
   for _, path in ipairs(vim.fn.glob(root .. "/puzzles/*.json", true, true)) do
     local name = vim.fs.basename(path)
     write_file(shared .. "/" .. name, read_file(path))
-    cmd("FewerKeys edit " .. (name:gsub("%.json$", "")))
+    cmd("Tap edit " .. (name:gsub("%.json$", "")))
     local bufs = form_bufs()
     clear_notes()
     save(bufs)
@@ -467,7 +467,7 @@ test("edit keeps source, unknown fields, id and file; an untouched save changes 
     target = "one",
     cursor = { line = 1, col = 2 },
   })
-  cmd("FewerKeys edit odd-file")
+  cmd("Tap edit odd-file")
   b = form_bufs()
   eq("Prompt: Two lines.", get(b.form)[2], "prompt")
   eq({ 2, 2 }, lua("return vim.api.nvim_win_get_cursor(vim.fn.win_findbuf(...)[1])", b.start), "stored cursor")
@@ -506,14 +506,14 @@ local function at(day, hour, min, sec)
 end
 
 local function set_now(epoch)
-  lua("local t = ... require('fewerkeys.stats').now = function() return t end", epoch)
+  lua("local t = ... require('tap.stats').now = function() return t end", epoch)
 end
 
 local function today()
   if session().open then
-    cmd("FewerKeys quit")
+    cmd("Tap quit")
   end
-  cmd("FewerKeys today")
+  cmd("Tap today")
   wait_for("today", function()
     return session().open
   end)
@@ -589,7 +589,7 @@ local function attempt(id, epoch, count, ms)
 end
 
 local function streak()
-  return lua([[return require("fewerkeys.stats").streak()]])
+  return lua([[return require("tap.stats").streak()]])
 end
 
 for _, tz in ipairs({ "America/Sao_Paulo", "Asia/Tokyo" }) do
@@ -632,7 +632,7 @@ test("history: exact numbers from a log with damaged lines; <CR> plays, q closes
     attempt("b", at(1), 5, 1200),
     "",
   }, "\n") .. "\n")
-  cmd("FewerKeys history")
+  cmd("Tap history")
   one_note("4 damaged lines", 3)
   local function lines()
     return vim.tbl_map(function(l)
@@ -652,13 +652,13 @@ test("history: exact numbers from a log with damaged lines; <CR> plays, q closes
   wait_for("closed", function()
     return lua("return #vim.api.nvim_list_wins()") == 1
   end)
-  cmd("FewerKeys history")
+  cmd("Tap history")
   clear_notes()
   input("5G<CR>")
   wait_for("message for the removed puzzle", function()
     return #notes() > 0
   end)
-  one_note("fewerkeys: this puzzle was removed", 3)
+  one_note("tap: this puzzle was removed", 3)
   eq({ 2, false }, { lua("return #vim.api.nvim_list_wins()"), session().open }, "the window stays")
   input("gg<CR>")
   input("4G<CR>")
@@ -670,7 +670,7 @@ test("history: exact numbers from a log with damaged lines; <CR> plays, q closes
 
   clear_notes()
   lua([[vim.ui.select = function(items, opts) _G.shown = vim.tbl_map(opts.format_item, items) end]])
-  cmd("FewerKeys")
+  cmd("Tap")
   eq({ "Title a  best 7 keys", "Bee  best 5 keys", "Title c  new" }, lua("return _G.shown"), "picker")
   eq({}, notes(), "picker messages")
 end)
@@ -679,23 +679,23 @@ test("wrong arguments and completion", function()
   add("a")
   add("b")
   for _, form in ipairs({ "edit", "edit a b", "new x", "today x", "history x", "retry x", "quit x" }) do
-    cmd("FewerKeys " .. form)
+    cmd("Tap " .. form)
     one_note("usage", 4)
   end
-  cmd("FewerKeys edit nope")
+  cmd("Tap edit nope")
   one_note("nope", 4)
-  cmd("FewerKeys nope again")
+  cmd("Tap nope again")
   one_note("nope again", 4)
   local function complete(line)
     return lua("return vim.fn.getcompletion(..., 'cmdline')", line)
   end
-  eq({ "a", "b", "retry", "quit", "new", "edit", "today", "history", "coach" }, complete("FewerKeys "), "all")
-  eq({ "a", "b" }, complete("FewerKeys edit "), "ids after edit")
-  eq({ "b" }, complete("FewerKeys edit b"), "prefix after edit")
-  eq({}, complete("FewerKeys today "), "nothing after today")
-  eq({ "a", "b" }, complete("Few edit "), "ids after an abbreviated edit")
-  eq({ "b" }, complete("F edit b"), "one letter is enough")
-  eq({}, complete("Fewer today "), "nothing after an abbreviated today")
+  eq({ "a", "b", "retry", "quit", "new", "edit", "today", "history", "coach" }, complete("Tap "), "all")
+  eq({ "a", "b" }, complete("Tap edit "), "ids after edit")
+  eq({ "b" }, complete("Tap edit b"), "prefix after edit")
+  eq({}, complete("Tap today "), "nothing after today")
+  eq({ "a", "b" }, complete("Ta edit "), "ids after an abbreviated edit")
+  eq({ "b" }, complete("T edit b"), "one letter is enough")
+  eq({}, complete("Ta today "), "nothing after an abbreviated today")
 end)
 
 test("every form refuses inside the command-line window", function()
@@ -705,7 +705,7 @@ test("every form refuses inside the command-line window", function()
   wait_for("cmdwin", function()
     return lua("return vim.fn.getcmdwintype()") == ":"
   end)
-  for _, form in ipairs({ "FewerKeys new", "1,1FewerKeys new", "FewerKeys edit a", "FewerKeys today", "FewerKeys history", "FewerKeys", "FewerKeys a" }) do
+  for _, form in ipairs({ "Tap new", "1,1Tap new", "Tap edit a", "Tap today", "Tap history", "Tap", "Tap a" }) do
     lua([[_G.notes, vim.v.errmsg = {}, ""]])
     input(":" .. form .. "<CR>")
     wait_for("message for " .. form, function()

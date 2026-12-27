@@ -87,7 +87,7 @@ end
 
 local function state()
   return lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     return {
       keys = vim.tbl_map(function(k) return k.key end, s.keys),
       line = vim.api.nvim_buf_get_lines(s.buf, 0, 1, false)[1],
@@ -154,7 +154,7 @@ local function logged(keys)
 end
 
 local function attempts()
-  local path = tmp .. "/fewerkeys/attempts.jsonl"
+  local path = tmp .. "/tap/attempts.jsonl"
   if vim.fn.filereadable(path) == 0 then
     return {}
   end
@@ -162,11 +162,11 @@ local function attempts()
 end
 
 local function play(id)
-  request("nvim_command", "FewerKeys " .. id)
+  request("nvim_command", "Tap " .. id)
   assert(
     poll(3000, function()
       return lua([[
-        local s = require("fewerkeys.session").current
+        local s = require("tap.session").current
         return s ~= nil and s.puzzle.id == ... and #s.keys == 0 and vim.api.nvim_get_current_buf() == s.buf
       ]], id)
     end),
@@ -183,7 +183,7 @@ local function solves(text, gap)
   end)
   vim.wait(500)
   local got = lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     return {
       keys = vim.tbl_map(function(k) return k.key end, s.keys),
       lines = vim.api.nvim_buf_get_lines(s.buf, 0, -1, false),
@@ -236,7 +236,7 @@ test("user config loads with which-key", function()
     local stdpath = vim.fn.stdpath
     -- only the plugin is redirected, the rest of the config still needs the real data folder
     vim.fn.stdpath = function(what)
-      if what == "data" and debug.getinfo(2, "S").source:find(root .. "/lua/fewerkeys/", 1, true) then
+      if what == "data" and debug.getinfo(2, "S").source:find(root .. "/lua/tap/", 1, true) then
         return tmp
       end
       return stdpath(what)
@@ -249,25 +249,25 @@ test("user config loads with which-key", function()
     vim.g.loaded_clipboard_provider = nil
     vim.cmd("runtime autoload/provider/clipboard.vim")
     vim.opt.runtimepath:prepend(root)
-    vim.cmd("runtime plugin/fewerkeys.lua")
+    vim.cmd("runtime plugin/tap.lua")
     -- the config has its own copy of this plugin: test this one, and never write with the other
-    for _, name in ipairs({ "fewerkeys", "fewerkeys.session", "fewerkeys.coach" }) do
+    for _, name in ipairs({ "tap", "tap.session", "tap.coach" }) do
       local module = require(name)
       local fn = module.setup or module.open
       assert(vim.startswith(debug.getinfo(fn, "S").source, "@" .. root .. "/lua/"), name .. " is not from " .. root)
     end
     _G.notes = {}
     vim.notify = function(msg, level) table.insert(_G.notes, { msg = msg, level = level }) end
-    require("fewerkeys").setup({ puzzle_dirs = { root .. "/tests/fixtures" } })
+    require("tap").setup({ puzzle_dirs = { root .. "/tests/fixtures" } })
   ]], root, tmp)
   -- a vim file the user had open before the puzzle
   request("nvim_command", "enew | setlocal buftype=nofile filetype=vim")
   lua("_G.vimbuf = vim.api.nvim_get_current_buf()")
   assert(poll(3000, which_key_attached), "which-key did not attach to the vim buffer")
-  request("nvim_command", "FewerKeys plain")
+  request("nvim_command", "Tap plain")
   assert(
     poll(3000, function()
-      return lua("return vim.bo.filetype") == "fewerkeys"
+      return lua("return vim.bo.filetype") == "tappuzzle"
     end),
     "puzzle did not open"
   )
@@ -282,14 +282,14 @@ test("gUiw = 4 at full speed", function()
 end)
 
 test("gUiw = 4 with 400 ms between keys", function()
-  request("nvim_command", "FewerKeys retry")
+  request("nvim_command", "Tap retry")
   guiw(400)
 end)
 
 test("an unsolved puzzle says what is missing, in the winbar and on :w", function()
   play("substitute")
   local function winbar()
-    return lua([[return vim.wo[require("fewerkeys.session").current.play_win].winbar]])
+    return lua([[return vim.wo[require("tap.session").current.play_win].winbar]])
   end
   input("x")
   assert(
@@ -304,7 +304,7 @@ test("an unsolved puzzle says what is missing, in the winbar and on :w", functio
     return lua("return #_G.notes") > 0
   end)
   eq(
-    { "fewerkeys: not solved: line 1 differs (no :w needed)" },
+    { "tap: not solved: line 1 differs (no :w needed)" },
     lua("return vim.tbl_map(function(n) return n.msg end, _G.notes)"),
     "notes"
   )
@@ -376,9 +376,20 @@ test("a vim buffer opened before the puzzle edits during it", function()
   vim_buffer_edits()
 end)
 
+test(":Ta, typed in the user's config, runs the command", function()
+  lua("_G.notes = {}")
+  input(":Ta nothing<CR>")
+  assert(
+    poll(3000, function()
+      return lua([[return #vim.tbl_filter(function(n) return n.msg == "tap: unknown puzzle id: nothing" end, _G.notes) == 1]])
+    end),
+    "no answer from :Ta"
+  )
+end)
+
 test("quit removes the on_key callback", function()
   local open = lua("return vim.on_key()")
-  request("nvim_command", "FewerKeys quit")
+  request("nvim_command", "Tap quit")
   eq(open - 1, lua("return vim.on_key()"), "callbacks")
 end)
 

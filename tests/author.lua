@@ -1,9 +1,9 @@
 -- nvim --headless -u NONE -l tests/author.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local tmp = vim.fn.tempname()
-local mine = tmp .. "/nvim/fewerkeys/puzzles"
+local mine = tmp .. "/nvim/tap/puzzles"
 local shared = tmp .. "/shared"
-local data = tmp .. "/nvim/fewerkeys"
+local data = tmp .. "/nvim/tap"
 
 local passed, failed, ch = 0, 0, nil
 
@@ -60,10 +60,10 @@ local function spawn(tz)
     vim.o.columns, vim.o.lines = 100, 40
     vim.opt.runtimepath:prepend(root)
     vim.cmd("syntax on")
-    vim.cmd("runtime plugin/fewerkeys.lua")
+    vim.cmd("runtime plugin/tap.lua")
     _G.notes = {}
     vim.notify = function(msg, level) table.insert(_G.notes, { msg = msg, level = level }) end
-    require("fewerkeys").setup({ puzzle_dirs = { shared, mine } })
+    require("tap").setup({ puzzle_dirs = { shared, mine } })
   ]], root, shared, mine)
 end
 
@@ -147,7 +147,7 @@ local function form_bufs()
   return lua([[
     local out = {}
     for _, b in ipairs(vim.api.nvim_list_bufs()) do
-      local part = vim.api.nvim_buf_get_name(b):match("fewerkeys://%d+/(%a+)$")
+      local part = vim.api.nvim_buf_get_name(b):match("tap://%d+/(%a+)$")
       if part then out[part] = b end
     end
     return out
@@ -192,7 +192,7 @@ end
 
 local function session()
   return lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     if not s then return { open = false } end
     return { open = true, id = s.puzzle.id, solved = s.solved, count = #s.keys,
       cursor = vim.api.nvim_win_get_cursor(s.play_win),
@@ -202,8 +202,8 @@ end
 
 local function leftovers()
   return lua([[
-    local bufs = vim.tbl_filter(function(b) return vim.api.nvim_buf_get_name(b):match("fewerkeys://") end, vim.api.nvim_list_bufs())
-    local au = vim.tbl_filter(function(a) return (a.group_name or ""):match("^fewerkeys") end, vim.api.nvim_get_autocmds({}))
+    local bufs = vim.tbl_filter(function(b) return vim.api.nvim_buf_get_name(b):match("tap://") end, vim.api.nvim_list_bufs())
+    local au = vim.tbl_filter(function(a) return (a.group_name or ""):match("^tap") end, vim.api.nvim_get_autocmds({}))
     return { #bufs, #au, #vim.api.nvim_list_tabpages() }
   ]])
 end
@@ -216,7 +216,7 @@ end
 
 -- a saved puzzle "keep" with start "a" and target "b", its form still open
 local function saved(start)
-  cmd("FewerKeys new")
+  cmd("Tap new")
   local b = fill("Keep", "P.", "", start or { "a" }, { "b" })
   save(b)
   clear_notes()
@@ -322,7 +322,7 @@ end)
 
 test(":hide with unsaved changes keeps the text", function()
   for _, command in ipairs({ "hide", "hid", "silent! hide" }) do
-    cmd("FewerKeys new")
+    cmd("Tap new")
     local b = fill("Hidden " .. #files(), "P.", "", { "a", "bc" }, { "b" })
     focus(b.start)
     feed("2G$")
@@ -409,7 +409,7 @@ end)
 test("an edited file changed since it was opened is not overwritten", function()
   add("a")
   local path = shared .. "/a.json"
-  cmd("FewerKeys edit a")
+  cmd("Tap edit a")
   local b = form_bufs()
   write_file(path, "theirs")
   set(b.target, { "c" })
@@ -452,18 +452,18 @@ test("an unreadable daily.json is left alone, reported once, and a puzzle is sti
   write_file(path, text)
   vim.fn.system({ "chmod", "000", path })
   local function today()
-    cmd("FewerKeys today")
+    cmd("Tap today")
     wait_for("today", function()
       return session().open
     end)
     local id = session().id
-    cmd("FewerKeys quit")
+    cmd("Tap quit")
     return id
   end
   local first = today()
   eq(first, today(), "same pick")
   one_note("daily.json", 3)
-  eq(0, lua([[return require("fewerkeys.stats").streak()]]), "streak")
+  eq(0, lua([[return require("tap.stats").streak()]]), "streak")
   vim.fn.system({ "chmod", "644", path })
   eq(text, read_file(path), "kept")
 end)

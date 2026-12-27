@@ -10,20 +10,20 @@ export function findAddress(flag?: string, env: NodeJS.ProcessEnv = process.env)
   if (env.NVIM) return env.NVIM;
   const data = env.XDG_DATA_HOME || join(homedir(), ".local/share");
   try {
-    return JSON.parse(readFileSync(join(data, env.NVIM_APPNAME || "nvim", "fewerkeys/server.json"), "utf8")).address;
+    return JSON.parse(readFileSync(join(data, env.NVIM_APPNAME || "nvim", "tap/server.json"), "utf8")).address;
   } catch {
     return undefined;
   }
 }
 
-export const NO_NEOVIM = "No running Neovim found: open Neovim, run :FewerKeys, then try again (or pass --server).";
+export const NO_NEOVIM = "No running Neovim found: open Neovim, run :Tap, then try again (or pass --server).";
 
-// run a method of lua/fewerkeys/coach.lua; errors it reports are thrown with its own words
+// run a method of lua/tap/coach.lua; errors it reports are thrown with its own words
 export async function rpc<T>(addr: string | undefined, method: string, params: object = {}): Promise<T> {
   if (!addr) throw new Error(NO_NEOVIM);
   const timeout = 5000;
   const request = Buffer.from(JSON.stringify({ method, params, deadline: Date.now() + timeout })).toString("base64");
-  const expr = `v:lua.require'fewerkeys.coach'.rpc('${request}')`;
+  const expr = `v:lua.require'tap.coach'.rpc('${request}')`;
   const reply = await new Promise<string>((ok, no) => {
     execFile("nvim", ["--headless", "--server", addr, "--remote-expr", expr], { timeout, maxBuffer: 1 << 24 }, (error, stdout) => {
       if (error?.killed) no(new Error("The player is busy: Neovim did not answer."));

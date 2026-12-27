@@ -14,7 +14,7 @@ export async function startNvim() {
   mkdirSync(puzzles);
   const child = spawn(
     "nvim",
-    ["--headless", "--listen", addr, "-u", "NONE", "-n", "-i", "NONE", "--cmd", `set rtp^=${root}`, "--cmd", "runtime plugin/fewerkeys.lua"],
+    ["--headless", "--listen", addr, "-u", "NONE", "-n", "-i", "NONE", "--cmd", `set rtp^=${root}`, "--cmd", "runtime plugin/tap.lua"],
     { stdio: "ignore", env: { ...process.env, XDG_DATA_HOME: dir } },
   );
   for (let i = 0; i < 200 && !existsSync(addr); i++) await sleep(10);
@@ -34,7 +34,7 @@ export async function startNvim() {
   };
 
   try {
-    lua(`require('fewerkeys').setup({ puzzle_dirs = { '${puzzles}', '${root}/tests/fixtures' } })`);
+    lua(`require('tap').setup({ puzzle_dirs = { '${puzzles}', '${root}/tests/fixtures' } })`);
   } catch (error) {
     child.kill("SIGKILL");
     throw error;
@@ -53,8 +53,8 @@ export async function startNvim() {
     },
     async open(id: string) {
       send("<C-\\><C-n>");
-      expr(`execute('FewerKeys ${id}')`);
-      await until(`local s = require('fewerkeys.session').current return s ~= nil and s.puzzle.id == '${id}' and #s.keys == 0`);
+      expr(`execute('Tap ${id}')`);
+      await until(`local s = require('tap.session').current return s ~= nil and s.puzzle.id == '${id}' and #s.keys == 0`);
     },
     stop() {
       child.kill("SIGKILL");

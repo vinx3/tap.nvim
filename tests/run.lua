@@ -61,18 +61,18 @@ local function start(opts)
     vim.o.columns, vim.o.lines = 80, 40
     vim.opt.runtimepath:prepend(root)
     vim.cmd("syntax on")
-    vim.cmd("runtime plugin/fewerkeys.lua")
+    vim.cmd("runtime plugin/tap.lua")
     _G.notes = {}
     vim.notify = function(msg, level) table.insert(_G.notes, { msg = msg, level = level }) end
   ]], root)
   if not (opts and opts.no_setup) then
-    lua([[require("fewerkeys").setup({ puzzle_dirs = { ... } })]], fixtures)
+    lua([[require("tap").setup({ puzzle_dirs = { ... } })]], fixtures)
   end
 end
 
 local function state()
   return lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     if not s then return { open = false } end
     local keys = vim.tbl_map(function(k) return k.key end, s.keys)
     return {
@@ -88,7 +88,7 @@ local function state()
 end
 
 local function open(id)
-  cmd("FewerKeys " .. id)
+  cmd("Tap " .. id)
   wait_for("puzzle " .. id, function()
     local s = state()
     return s.open and s.id == id and s.count == 0
@@ -96,7 +96,7 @@ local function open(id)
 end
 
 local function attempts()
-  local path = tmp .. "/nvim/fewerkeys/attempts.jsonl"
+  local path = tmp .. "/nvim/tap/attempts.jsonl"
   if vim.fn.filereadable(path) == 0 then
     return {}
   end
@@ -132,6 +132,19 @@ local function test(name, fn, opts)
   end
 end
 
+test("puzzle buffers load no ftplugin or syntax of their own", function()
+  -- Neovim ships both for filetype tap, the test output format
+  lua([[vim.cmd("filetype plugin on | syntax on")]])
+  open("plain")
+  local got = lua([[
+    return vim.tbl_map(function(w)
+      local b = vim.api.nvim_win_get_buf(w)
+      return { vim.b[b].did_ftplugin ~= nil, vim.b[b].current_syntax == "tapVerboseOutput" }
+    end, vim.api.nvim_tabpage_list_wins(0))
+  ]])
+  eq({ { false, false }, { false, false }, { false, false } }, got, "did_ftplugin, tap syntax")
+end)
+
 test("count: ihi<Esc> = 4", function()
   open("plain")
   typed("ihi<Esc>", "hihello world", 4)
@@ -166,7 +179,7 @@ test("count: <C-a>, <Del>, typed < and é = 1 each", function()
     wait_for("<Esc>", function()
       return state().count == 2
     end)
-    cmd("FewerKeys retry")
+    cmd("Tap retry")
   end
   local s = typed("ié<Esc>", "éhello world", 3)
   eq({ "i", "é", "<Esc>" }, s.keys, "keys")
@@ -188,7 +201,7 @@ end)
 
 test("keys.split: one token per key", function()
   local got = lua([[
-    local split = require("fewerkeys.keys").split
+    local split = require("tap.keys").split
     local function termcodes(k) return vim.api.nvim_replace_termcodes(k, true, true, true) end
     local out = {}
     -- on_key hands over multibyte text as plain UTF-8
@@ -212,13 +225,13 @@ end)
 test("count: command-line keys count, mouse and the target window do not", function()
   open("plain")
   typed(":s/h/H<CR>", "Hello world", 7)
-  cmd("FewerKeys retry")
+  cmd("Tap retry")
   vim.rpcrequest(ch, "nvim_input_mouse", "wheel", "up", "", 0, 10, 10)
   typed("<Ignore>x", "ello world", 1)
-  cmd("FewerKeys retry")
+  cmd("Tap retry")
   input("<C-w>l")
   wait_for("target window", function()
-    return lua([[return vim.api.nvim_get_current_win() == require("fewerkeys.session").current.target_win]])
+    return lua([[return vim.api.nvim_get_current_win() == require("tap.session").current.target_win]])
   end)
   input("j")
   wait_for("cursor in target", function()
@@ -236,12 +249,12 @@ test("keys carry ms since the first key", function()
   vim.wait(60)
   typed("l", nil, 2)
   local ms = lua([[
-    return vim.tbl_map(function(k) return k.ms_since_first_key end, require("fewerkeys.session").current.keys)
+    return vim.tbl_map(function(k) return k.ms_since_first_key end, require("tap.session").current.keys)
   ]])
   eq(0, ms[1], "first ms")
   assert(ms[2] >= 50 and ms[2] < 2000, "second ms " .. ms[2])
   wait_for("live status", function()
-    local bar = lua([[return vim.wo[require("fewerkeys.session").current.play_win].winbar]])
+    local bar = lua([[return vim.wo[require("tap.session").current.play_win].winbar]])
     return bar:match("keys: 2") and bar:match("time: %d+%.%ds")
   end)
 end)
@@ -258,16 +271,16 @@ local function open_say()
     target = "one\nTWO",
     cursor = { line = 0, col = 0 },
   }) }, dir .. "/say.json")
-  lua([[require("fewerkeys").setup({ puzzle_dirs = { ... } })]], dir)
+  lua([[require("tap").setup({ puzzle_dirs = { ... } })]], dir)
   open("say")
 end
 
 local function winbar()
-  return lua([[return vim.wo[require("fewerkeys.session").current.play_win].winbar]])
+  return lua([[return vim.wo[require("tap.session").current.play_win].winbar]])
 end
 
 local function status_says(keys, message)
-  cmd("FewerKeys retry")
+  cmd("Tap retry")
   wait_for("retry", function()
     local s = state()
     return s.count == 0 and s.mode == "n"
@@ -311,7 +324,7 @@ test("winbar: a narrow window keeps the keys and the time", function()
   open_say()
   status_says("x", "line 1 differs")
   local shown = lua([[
-    local win = require("fewerkeys.session").current.play_win
+    local win = require("tap.session").current.play_win
     return vim.api.nvim_eval_statusline(vim.wo[win].winbar, { winid = win, use_winbar = true, maxwidth = 36 }).str
   ]])
   assert(shown:match("^ keys: 1  time: %d+%.%ds") and shown:match("line 1 differs$"), shown)
@@ -321,7 +334,7 @@ test("winbar: the target says the check is automatic", function()
   open("plain")
   eq(
     " target (checked automatically)",
-    lua([[return vim.wo[require("fewerkeys.session").current.target_win].winbar]]),
+    lua([[return vim.wo[require("tap.session").current.target_win].winbar]]),
     "target"
   )
 end)
@@ -348,7 +361,7 @@ for _, command in ipairs({ ":w", ":write", ":w!", ":wq", ":x", ":update" }) do
     typed("x", "ne", 1)
     forget()
     enter(command)
-    eq({ "fewerkeys: not solved: line 1 differs (no :w needed)" }, notes(), "notes")
+    eq({ "tap: not solved: line 1 differs (no :w needed)" }, notes(), "notes")
     eq("", lua("return vim.v.errmsg"), "errmsg")
     eq(true, state().open, "still open")
     eq(2 + #command, state().count, "keys still count")
@@ -361,7 +374,7 @@ test(":w from insert mode with matching text asks for <Esc>", function()
   wait_for("note", function()
     return #notes() > 0
   end)
-  eq({ "fewerkeys: text matches: press <Esc> (no :w needed)" }, notes(), "notes")
+  eq({ "tap: text matches: press <Esc> (no :w needed)" }, notes(), "notes")
   eq("", lua("return vim.v.errmsg"), "errmsg")
 end)
 
@@ -388,13 +401,13 @@ end)
 test("winbar: at 40 columns both messages are fully visible", function()
   open_say()
   lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     vim.o.columns = 100
     vim.api.nvim_win_set_width(s.play_win, 40)
   ]])
   local function shown(win)
     return lua([[
-      local win = require("fewerkeys.session").current[...]
+      local win = require("tap.session").current[...]
       return {
         vim.api.nvim_win_get_width(win),
         vim.api.nvim_eval_statusline(vim.wo[win].winbar, { winid = win, use_winbar = true }).str,
@@ -406,7 +419,7 @@ test("winbar: at 40 columns both messages are fully visible", function()
     { ("l"):rep(96) .. "jdd", "line 2 missing" },
   }) do
     status_says(case[1], case[2])
-    lua([[require("fewerkeys.session").current.started = vim.uv.hrtime() / 1e6 - 99000]])
+    lua([[require("tap.session").current.started = vim.uv.hrtime() / 1e6 - 99000]])
     wait_for("a long time", function()
       return winbar():find("time: 99.", 1, true) ~= nil
     end)
@@ -414,7 +427,7 @@ test("winbar: at 40 columns both messages are fully visible", function()
     eq(40, got[1], "play width")
     assert(got[2]:match("^ keys: 99  time: 99%.%ds ") and vim.endswith(vim.trim(got[2]), case[2]), got[2])
   end
-  lua([[vim.api.nvim_win_set_width(require("fewerkeys.session").current.target_win, 40)]])
+  lua([[vim.api.nvim_win_set_width(require("tap.session").current.target_win, 40)]])
   local got = shown("target_win")
   eq({ 40, " target (checked automatically)" }, { got[1], (got[2]:gsub("%s+$", "")) }, "target")
 end)
@@ -430,7 +443,7 @@ local function map_saves()
   ]])
 end
 
-local refusal = "fewerkeys: not solved: line 1 differs (no :w needed)"
+local refusal = "tap: not solved: line 1 differs (no :w needed)"
 
 for _, case in ipairs({
   { "normal", "x<C-s>", 2 },
@@ -490,19 +503,19 @@ local function logged()
   return table.concat(state().keys)
 end
 
-test(":FewerKeys commands typed in a puzzle are not counted", function()
+test(":Tap commands typed in a puzzle are not counted", function()
   lua([[
-    vim.keymap.set("n", "<F6>", ":FewerKeys nothing<CR>")
-    vim.keymap.set("n", "gz", ":FewerKeys nothing<CR>")
+    vim.keymap.set("n", "<F6>", ":Tap nothing<CR>")
+    vim.keymap.set("n", "gz", ":Tap nothing<CR>")
   ]])
   open_say()
   input("l")
   for _, command in ipairs({
-    ":FewerKeys nothing<CR>",
-    ":Fewer nothing<CR>",
-    ":Fewer retry now<CR>",
-    ":FewerKeyx<BS>s retry now<CR>",
-    ":silent FewerKeys nothing<CR>",
+    ":Tap nothing<CR>",
+    ":Ta nothing<CR>",
+    ":Ta retry now<CR>",
+    ":Tax<BS>p nothing<CR>",
+    ":silent Tap nothing<CR>",
     "<F6>",
     "gz",
   }) do
@@ -513,16 +526,16 @@ test(":FewerKeys commands typed in a puzzle are not counted", function()
     end)
     eq("l", logged(), command)
   end
-  input("v:FewerKeys nothing<CR>")
+  input("v:Tap nothing<CR>")
   wait_for("from visual", function()
     return logged() == "lv"
   end)
 end)
 
-test(":FewerKeys with nothing left: the clock starts at the next key", function()
+test(":Tap with nothing left: the clock starts at the next key", function()
   open_say()
   forget()
-  input(":FewerKeys nothing<CR>")
+  input(":Tap nothing<CR>")
   wait_for("command", function()
     return #notes() > 0
   end)
@@ -533,16 +546,16 @@ test(":FewerKeys with nothing left: the clock starts at the next key", function(
   wait_for("key", function()
     return state().count == 1
   end)
-  eq(0, lua([[return require("fewerkeys.session").current.keys[1].ms_since_first_key]]), "ms")
+  eq(0, lua([[return require("tap.session").current.keys[1].ms_since_first_key]]), "ms")
 end)
 
-test("a cancelled :FewerKeys, other commands and :FewerKeys from a macro count as before", function()
+test("a cancelled :Tap, other commands and :Tap from a macro count as before", function()
   open_say()
-  typed(":FewerKeys nothing<Esc>", nil, 19)
-  cmd("FewerKeys retry")
+  typed(":Tap nothing<Esc>", nil, 13)
+  cmd("Tap retry")
   typed(":echo 1<CR>", nil, 8)
-  cmd("FewerKeys retry")
-  lua([[vim.fn.setreg("a", ":FewerKeys nothing\r")]])
+  cmd("Tap retry")
+  lua([[vim.fn.setreg("a", ":Tap nothing\r")]])
   forget()
   input("@a")
   wait_for("macro", function()
@@ -554,7 +567,7 @@ end)
 test("callback error is reported once and counting continues", function()
   open("plain")
   lua([[
-    local keys = require("fewerkeys.keys")
+    local keys = require("tap.keys")
     local split, n = keys.split, 0
     keys.split = function(t) n = n + 1; if n <= 2 then error("boom") end; return split(t) end
   ]])
@@ -574,7 +587,7 @@ local function solves(id, keys, count)
   end)
   eq(count, state().count, "count")
   local float = lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     local win = vim.api.nvim_get_current_win()
     return {
       current = win == s.float_win,
@@ -638,7 +651,7 @@ test("retry between the solve and the result shows and saves nothing", function(
   lua([[
     vim.api.nvim_create_autocmd("SafeState", {
       callback = function()
-        local session = require("fewerkeys.session")
+        local session = require("tap.session")
         if session.current.solved then
           _G.retried = true
           session.retry(session.current)
@@ -689,13 +702,13 @@ test("retry restores text and cursor and resets count and time", function()
   open("cursor")
   eq({ 2, 3 }, lua("return vim.api.nvim_win_get_cursor(0)"), "initial cursor")
   typed("ggdG", "", 4)
-  cmd("FewerKeys retry")
+  cmd("Tap retry")
   local s = state()
   eq({ "alpha", "bravo", "charlie" }, s.lines, "text")
   eq(0, s.count, "count")
   eq({ 2, 3 }, lua("return vim.api.nvim_win_get_cursor(0)"), "cursor")
   eq(true, lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     return s.started == nil and vim.wo[s.play_win].winbar:find("keys: 0  time: 0.0s", 1, true) ~= nil
   ]]), "time reset")
   input("uuu")
@@ -715,7 +728,7 @@ end)
 test("layout: tab, header, play left, read-only target right, buffer options", function()
   open("cursor")
   local got = lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     local header = vim.api.nvim_win_get_buf(s.header_win)
     local target = vim.api.nvim_win_get_buf(s.target_win)
     local b = vim.bo[s.buf]
@@ -741,7 +754,7 @@ test("layout: tab, header, play left, read-only target right, buffer options", f
   assert(got.fits and got.rows > 3 and got.top == 1, "header: " .. vim.inspect(got))
   eq({ "done" }, got.target, "target")
   eq(true, got.ro, "target read-only")
-  eq({ "nofile", "fewerkeys", "lua", false, "wipe" }, got.opts, "options")
+  eq({ "nofile", "tappuzzle", "lua", false, "wipe" }, got.opts, "options")
   eq({ false, true, false }, got.vars, "buffer variables")
 end)
 
@@ -752,26 +765,26 @@ test("cleanup: every way of closing removes hooks", function()
     { ":q in target", "wincmd l | quit" },
     { ":q in header", "wincmd k | quit" },
     { ":tabclose", "tabclose" },
-    { ":FewerKeys quit", "FewerKeys quit" },
+    { ":Tap quit", "Tap quit" },
     { ":only", "only" },
-    { ":tabonly then quit", "tabonly | FewerKeys quit" },
+    { ":tabonly then quit", "tabonly | Tap quit" },
     { ":enew over the play buffer", "enew" },
   }
   for _, c in ipairs(closers) do
     cmd("silent! tabonly | silent! only | enew")
     open("plain")
     eq(before + 1, lua("return vim.on_key()"), c[1] .. " callbacks while open")
-    lua([[_G.timer = require("fewerkeys.session").current.timer]])
+    lua([[_G.timer = require("tap.session").current.timer]])
     cmd(c[2])
     wait_for(c[1], function()
       return lua([[
-        local bufs = vim.tbl_filter(function(b) return vim.bo[b].filetype == "fewerkeys" end, vim.api.nvim_list_bufs())
-        return require("fewerkeys.session").current == nil and #bufs == 0
+        local bufs = vim.tbl_filter(function(b) return vim.bo[b].filetype == "tappuzzle" end, vim.api.nvim_list_bufs())
+        return require("tap.session").current == nil and #bufs == 0
       ]])
     end)
     eq(before, lua("return vim.on_key()"), c[1] .. " callbacks after")
     eq(true, lua("return _G.timer:is_closing()"), c[1] .. " timer")
-    eq(0, lua([[return #vim.tbl_filter(function(a) return (a.group_name or ""):match("^fewerkeys") end,
+    eq(0, lua([[return #vim.tbl_filter(function(a) return (a.group_name or ""):match("^tap") end,
       vim.api.nvim_get_autocmds({}))]]), c[1] .. " autocommands")
   end
 end)
@@ -788,26 +801,26 @@ test("a second puzzle ends the first", function()
 end)
 
 test("commands: unknown id, completion, select, no session", function()
-  cmd("FewerKeys nope")
+  cmd("Tap nope")
   local notes = lua("return _G.notes")
   local last = notes[#notes]
   assert(last.msg:find("nope", 1, true) and not last.msg:find("traceback"), last.msg)
   eq(4, last.level, "error level")
-  local complete = lua([[return vim.fn.getcompletion("FewerKeys ", "cmdline")]])
+  local complete = lua([[return vim.fn.getcompletion("Tap ", "cmdline")]])
   eq({ "cursor", "insert", "macro", "plain", "repeat", "substitute", "retry", "quit", "new", "edit", "today", "history", "coach" }, complete, "completion")
   eq({ "retry", "repeat" }, (function()
-    local c = lua([[return vim.fn.getcompletion("FewerKeys re", "cmdline")]])
+    local c = lua([[return vim.fn.getcompletion("Tap re", "cmdline")]])
     table.sort(c, function(a, b)
       return a > b
     end)
     return c
   end)(), "prefix completion")
   lua([[vim.ui.select = function(items, opts, choose) choose(items[4]) end]])
-  cmd("FewerKeys")
+  cmd("Tap")
   eq("plain", state().id, "picked puzzle")
-  cmd("FewerKeys quit")
-  cmd("FewerKeys retry")
-  cmd("FewerKeys quit")
+  cmd("Tap quit")
+  cmd("Tap retry")
+  cmd("Tap quit")
 end)
 
 test("loading: one invalid file is skipped with one warning", function()
@@ -832,7 +845,7 @@ test("loading: validation, duplicate ids and missing folders", function()
   write(b .. "/4.json", vim.tbl_extend("force", good, { id = "empty", prompt = "" }))
   write(b .. "/5.json", vim.tbl_extend("force", good, { id = "col", cursor = { line = 0, col = 1 } }))
   local got = lua([[
-    local list = require("fewerkeys.puzzle").list({ ... })
+    local list = require("tap.puzzle").list({ ... })
     return vim.tbl_map(function(p) return p.id .. ":" .. p.title end, list)
   ]], a, tmp .. "/missing", b)
   eq({ "dup:first" }, got, "loaded")
@@ -840,7 +853,7 @@ test("loading: validation, duplicate ids and missing folders", function()
 end)
 
 test("works without setup, from the data folder", function()
-  local dir = tmp .. "/nvim/fewerkeys/puzzles"
+  local dir = tmp .. "/nvim/tap/puzzles"
   vim.fn.mkdir(dir, "p")
   vim.fn.writefile(vim.fn.readfile(fixtures .. "/plain.json"), dir .. "/plain.json")
   open("plain")
@@ -854,7 +867,7 @@ test("which-key exclusion is added once", function()
   ]])
   open("plain")
   open("insert")
-  eq({ "fewerkeys" }, lua("return _G.wk.disable.ft"), "disable.ft")
+  eq({ "tappuzzle" }, lua("return _G.wk.disable.ft"), "disable.ft")
 end)
 
 test("count: command-line window keys count (q:)", function()
@@ -893,7 +906,7 @@ local function cursor()
 end
 
 local function left_by(map, keys)
-  lua(([[vim.keymap.set("%s", "<F5>", "<Cmd>FewerKeys retry<CR>")]]):format(map))
+  lua(([[vim.keymap.set("%s", "<F5>", "<Cmd>Tap retry<CR>")]]):format(map))
   open("cursor")
   watch_keys()
   input(keys .. "<F5>")
@@ -935,7 +948,7 @@ test("retry from operator-pending mode (c): normal mode, start cursor", function
 end)
 
 local function open_from(map, keys)
-  lua(([[vim.keymap.set("%s", "<F6>", "<Cmd>FewerKeys cursor<CR>")]]):format(map))
+  lua(([[vim.keymap.set("%s", "<F6>", "<Cmd>Tap cursor<CR>")]]):format(map))
   lua([[vim.api.nvim_buf_set_lines(0, 0, -1, false, { "one two", "three" })]])
   watch_keys()
   input(keys .. "<F6>")
@@ -973,19 +986,19 @@ test("retry from an operator that errors: normal mode, start cursor", function()
 end)
 
 test("retry from a failing operator in the target window", function()
-  lua([[vim.keymap.set("o", "<F5>", "<Cmd>FewerKeys retry<CR>")]])
+  lua([[vim.keymap.set("o", "<F5>", "<Cmd>Tap retry<CR>")]])
   open("cursor")
   watch_keys()
   input("<C-w>ld<F5>")
   saw("<F5>")
   wait_for("play window", function()
-    return state().mode == "n" and lua([[return vim.api.nvim_get_current_win() == require("fewerkeys.session").current.play_win]])
+    return state().mode == "n" and lua([[return vim.api.nvim_get_current_win() == require("tap.session").current.play_win]])
   end)
   eq({ 2, 3 }, cursor(), "cursor")
 end)
 
 test("retry and the next key in one batch", function()
-  lua([[vim.keymap.set("i", "<F5>", "<Cmd>FewerKeys retry<CR>")]])
+  lua([[vim.keymap.set("i", "<F5>", "<Cmd>Tap retry<CR>")]])
   open("cursor")
   input("ix<F5>x")
   wait_for("x", function()
@@ -996,7 +1009,7 @@ end)
 
 local function result_open()
   return lua([[
-    local s = require("fewerkeys.session").current
+    local s = require("tap.session").current
     return s ~= nil and s.float_win ~= nil and vim.api.nvim_get_current_win() == s.float_win
   ]])
 end
@@ -1033,14 +1046,14 @@ test("solve while recording: r clears the swallowed q", function()
   end)
 end)
 
-test("command-line window: every :FewerKeys form refuses with one message", function()
+test("command-line window: every :Tap form refuses with one message", function()
   open("plain")
   lua([[vim.ui.select = function() _G.selected = true end]])
   input("q:")
   wait_for("command-line window", function()
     return lua("return vim.fn.getcmdwintype()") == ":"
   end)
-  for _, form in ipairs({ "FewerKeys quit", "FewerKeys retry", "FewerKeys insert", "FewerKeys nope", "FewerKeys" }) do
+  for _, form in ipairs({ "Tap quit", "Tap retry", "Tap insert", "Tap nope", "Tap" }) do
     lua([[_G.notes, vim.v.errmsg = {}, ""]])
     input(":" .. form .. "<CR>")
     wait_for("message for " .. form, function()
@@ -1059,7 +1072,7 @@ test("command-line window: every :FewerKeys form refuses with one message", func
   wait_for("window closed", function()
     return lua("return vim.fn.getcmdwintype()") == ""
   end)
-  cmd("FewerKeys quit")
+  cmd("Tap quit")
   eq(false, state().open, "quit afterwards")
   eq(1, lua("return #vim.api.nvim_list_tabpages()"), "tabs afterwards")
 end)
@@ -1075,7 +1088,7 @@ local function load_each(overrides)
     vim.fn.writefile({ vim.json.encode(puzzle) }, ("%s/%02d.json"):format(dir, i))
   end
   local ids = lua([[
-    return vim.tbl_map(function(p) return p.id end, require("fewerkeys.puzzle").list({ ... }))
+    return vim.tbl_map(function(p) return p.id end, require("tap.puzzle").list({ ... }))
   ]], dir)
   return ids, #lua("return _G.notes")
 end
@@ -1108,7 +1121,7 @@ end)
 test("a failed save: one error, result still shown", function()
   -- a file where the data folder should be
   vim.fn.mkdir(tmp .. "/nvim", "p")
-  vim.fn.writefile({}, tmp .. "/nvim/fewerkeys")
+  vim.fn.writefile({}, tmp .. "/nvim/tap")
   open("repeat")
   input("x.")
   wait_for("result", result_open)

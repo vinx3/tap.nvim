@@ -26,7 +26,7 @@ const run = (keys: string, extra: Record<string, unknown> = {}) =>
 const leftovers = () =>
   execFileSync("ps", ["-axEww", "-o", "pid=,command="], { encoding: "utf8", maxBuffer: 1 << 26 })
     .split("\n")
-    .filter((l) => l.includes(`FEWERKEYS_JOB=${jobs}`));
+    .filter((l) => l.includes(`TAP_NVIM_JOB=${jobs}`));
 
 // The one place keys run without the sandbox: only the fixed probes below call this.
 function control(keys: string): string {
@@ -119,7 +119,7 @@ for (const [name, path, needle] of [["/etc/hosts", "/etc/hosts", "localhost"]]) 
 }
 
 test("sandbox blocks reading a file under the home folder", async () => {
-  const dir = mkdtempSync(join(homedir(), ".fewerkeys-test-"));
+  const dir = mkdtempSync(join(homedir(), ".tap-test-"));
   try {
     const needle = `made-up ${dir}`;
     writeFileSync(join(dir, "secret"), needle);
@@ -142,13 +142,13 @@ const running = (mark: string) =>
   execFileSync("ps", ["-axww", "-o", "command="], { encoding: "utf8", maxBuffer: 1 << 26 }).includes(mark);
 
 test("no process can be started: shell, jobstart, spawn", async () => {
-  const mark = `fewerkeys_started_${process.pid}`;
+  const mark = `tap_started_${process.pid}`;
   const args = `'--clean', '--headless', '--cmd', 'let g:${mark}=1'`;
   // each way of starting one either raises or reports failure
   const tried = (call: string) => `(function() local ok, r = pcall(function() return ${call} end) return ok and r or 'failed' end)()`;
   for (const call of [
     `vim.fn.jobstart({ vim.v.progpath, ${args} }, { detach = true, clear_env = true })`,
-    `vim.fn.jobstart({ vim.v.progpath, ${args} }, { env = { FEWERKEYS_JOB = 'x' } })`,
+    `vim.fn.jobstart({ vim.v.progpath, ${args} }, { env = { TAP_NVIM_JOB = 'x' } })`,
     `vim.uv.spawn(vim.v.progpath, { args = { ${args} }, detached = true }, function() end)`,
     `vim.fn.system({ vim.v.progpath, '--version' }):find('NVIM') and 'ran'`,
   ]) {
@@ -209,17 +209,22 @@ test("sandbox blocks the player's Neovim socket, the environment and other proce
   try {
     await run(`:lua local c = vim.fn.sockconnect('pipe', '${player.addr}', { rpc = true }) vim.rpcrequest(c, 'nvim_set_var', 'owned', 1)<CR>`);
     assert.equal(player.expr("get(g:, 'owned', 0)").trim(), "0");
-    process.env.FEWERKEYS_SECRET = "hunter2";
-    const r = await run(":put =$FEWERKEYS_SECRET<CR>");
+    process.env.TAP_NVIM_SECRET = "hunter2";
+    const r = await run(":put =$TAP_NVIM_SECRET<CR>");
     assert.ok(!r.text?.includes("hunter2"), "environment leaked");
     await run(`:lua vim.uv.kill(${sleeper.pid}, 9)<CR>`);
     await sleep(100);
     assert.equal(sleeper.exitCode ?? sleeper.signalCode, null, "killed an outside process");
   } finally {
-    delete process.env.FEWERKEYS_SECRET;
+    delete process.env.TAP_NVIM_SECRET;
     sleeper.kill();
     player.stop();
   }
+});
+
+test("replay buffers load no ftplugin or syntax of their own", async () => {
+  const r = await run(":put =exists('b:did_ftplugin') . get(b:, 'current_syntax', 'none')<CR>");
+  assert.equal(r.text, "let pos = 4;\n0none\npos -= 2;");
 });
 
 for (const [name, keys] of [
@@ -256,7 +261,7 @@ before(async () => {
   player.add(cut);
   await player.open("cut");
   player.send("dw");
-  await player.until("return require('fewerkeys.session').current.float_win ~= nil");
+  await player.until("return require('tap.session').current.float_win ~= nil");
 });
 after(() => player.stop());
 
@@ -269,7 +274,7 @@ async function compare(start: string, target: string, keys: string, settle = 150
   await player.open(p.id);
   player.send(keys);
   await sleep(settle);
-  const plugin = player.lua(`local s = require('fewerkeys.session').current
+  const plugin = player.lua(`local s = require('tap.session').current
     return { solved = s.solved, count = #s.keys, text = table.concat(vim.api.nvim_buf_get_lines(s.buf, 0, -1, false), '\\n') }`);
   const r = await replay({ progpath: nvim, puzzle: p, keys, options, tmpRoot: base });
   assert.deepEqual({ solved: r.solved, count: r.count, text: r.solved ? p.target : r.text }, plugin, keys);
@@ -400,12 +405,12 @@ test("errors with cmdheight 0 cost no time and the play window keeps its height"
   assert.equal(r.solved, true);
   assert.ok(Date.now() - started < 1500, `took ${Date.now() - started} ms`);
   // cmdheight belongs to the tab page: set it in the one the puzzle opens from
-  player.expr("execute('silent! FewerKeys quit')");
+  player.expr("execute('silent! Tap quit')");
   player.lua("vim.o.lines, vim.o.cmdheight = 39, 0");
   try {
     for (const keys of ["Ldd", "<C-d>dd"]) await compare(numbers(60), "never", keys);
   } finally {
-    player.expr("execute('silent! FewerKeys quit')");
+    player.expr("execute('silent! Tap quit')");
     player.lua("vim.o.lines, vim.o.cmdheight = 50, 1");
   }
 });
@@ -416,7 +421,7 @@ const luajit = execFileSync("otool", ["-L", nvim], { encoding: "utf8" }).match(/
 test("no loading of C modules, ordinary Lua modules still load", { skip: !luajit && "Neovim links no libluajit" }, async () => {
   assert.equal(await evaluate(`(function() package.cpath = '${luajit}' return (pcall(require, 'ffi')) end)()`), "false");
   assert.equal(await evaluate("(pcall(require, 'vim.treesitter'))"), "true");
-  assert.equal(await evaluate("(pcall(require, 'fewerkeys.puzzle'))"), "true");
+  assert.equal(await evaluate("(pcall(require, 'tap.puzzle'))"), "true");
 });
 
 // runs `fn` with these global options in the player's Neovim, then puts the old ones back
@@ -461,7 +466,7 @@ test("a < that starts no key name is typed like <lt>", async () => {
     await player.open(p.id);
     player.send(spelled);
     await sleep(150);
-    const plugin = player.lua(`local s = require('fewerkeys.session').current
+    const plugin = player.lua(`local s = require('tap.session').current
       return { count = #s.keys, text = table.concat(vim.api.nvim_buf_get_lines(s.buf, 0, -1, false), '\\n') }`);
     const r = await replay({ progpath: nvim, puzzle: p, keys: raw, options: {}, tmpRoot: base });
     assert.deepEqual({ count: r.count, text: r.text }, plugin, raw);
@@ -479,7 +484,7 @@ async function typed(start: string, keys: string) {
     await sleep(30);
   }
   await sleep(150);
-  const plugin = player.lua(`local s = require('fewerkeys.session').current
+  const plugin = player.lua(`local s = require('tap.session').current
     return { count = #s.keys, text = table.concat(vim.api.nvim_buf_get_lines(s.buf, 0, -1, false), '\\n') }`) as { count: number; text: string };
   assert.notEqual(plugin.text, start, `the plugin did nothing: ${keys}`);
   // the target is left as it was: its window is a source of completions too

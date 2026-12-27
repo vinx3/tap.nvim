@@ -110,7 +110,7 @@ test("user config loads, with the code from this folder", function()
     local stdpath = vim.fn.stdpath
     -- only the plugin is redirected, the rest of the config still needs the real data folder
     vim.fn.stdpath = function(what)
-      if what == "data" and debug.getinfo(2, "S").source:find(root .. "/lua/fewerkeys/", 1, true) then
+      if what == "data" and debug.getinfo(2, "S").source:find(root .. "/lua/tap/", 1, true) then
         return tmp
       end
       return stdpath(what)
@@ -123,16 +123,16 @@ test("user config loads, with the code from this folder", function()
     vim.g.loaded_clipboard_provider = nil
     vim.cmd("runtime autoload/provider/clipboard.vim")
     vim.opt.runtimepath:prepend(root)
-    vim.cmd("runtime plugin/fewerkeys.lua")
+    vim.cmd("runtime plugin/tap.lua")
     -- the config has its own copy of this plugin: test this one, and never write with the other
-    for _, name in ipairs({ "fewerkeys", "fewerkeys.session", "fewerkeys.coach" }) do
+    for _, name in ipairs({ "tap", "tap.session", "tap.coach" }) do
       local module = require(name)
       local fn = module.setup or module.open
       assert(vim.startswith(debug.getinfo(fn, "S").source, "@" .. root .. "/lua/"), name .. " is not from " .. root)
     end
     _G.notes = {}
     vim.notify = function(msg, level) table.insert(_G.notes, { msg = msg, level = level }) end
-    require("fewerkeys").setup({ puzzle_dirs = { root .. "/tests/fixtures" } })
+    require("tap").setup({ puzzle_dirs = { root .. "/tests/fixtures" } })
   ]], root, tmp)
 end)
 
@@ -143,17 +143,17 @@ end
 local function notes()
   -- the config and the fixtures' one broken puzzle have warnings of their own
   return vim.tbl_filter(function(msg)
-    return vim.startswith(msg, "fewerkeys: ") and not vim.startswith(msg, "fewerkeys: skipped")
+    return vim.startswith(msg, "tap: ") and not vim.startswith(msg, "tap: skipped")
   end, lua("return vim.tbl_map(function(n) return n.msg end, _G.notes)"))
 end
 
 local function play()
   lua([[_G.notes = {} vim.v.errmsg = ""]])
-  request("nvim_command", "FewerKeys substitute")
+  request("nvim_command", "Tap substitute")
   assert(
     poll(3000, function()
       return lua([[
-        local s = require("fewerkeys.session").current
+        local s = require("tap.session").current
         return s ~= nil and #s.keys == 0 and vim.api.nvim_get_current_buf() == s.buf
       ]])
     end),
@@ -162,7 +162,7 @@ local function play()
 end
 
 local function keys()
-  return lua([[return table.concat(vim.tbl_map(function(k) return k.key end, require("fewerkeys.session").current.keys))]])
+  return lua([[return table.concat(vim.tbl_map(function(k) return k.key end, require("tap.session").current.keys))]])
 end
 
 -- type, wait for a message, and give a late error or key the chance to show up
@@ -179,7 +179,7 @@ local function says(typed, message, logged)
   eq(logged, keys(), "keys")
 end
 
-local refusal = "fewerkeys: not solved: line 1 differs (no :w needed)"
+local refusal = "tap: not solved: line 1 differs (no :w needed)"
 
 test("the user's <C-s> in a puzzle: the message, no E382, its <Esc> runs", function()
   assert(
@@ -194,10 +194,10 @@ test("the user's <C-s> in a puzzle: the message, no E382, its <Esc> runs", funct
   says("x<C-s>", refusal, "x<C-S>")
 end)
 
-test("a :FewerKeys command typed in the user's config is not counted", function()
+test("a :Tap command typed in the user's config is not counted", function()
   play()
   input("l")
-  says(":FewerKeys nothing<CR>", "fewerkeys: unknown puzzle id: nothing", "l")
+  says(":Tap nothing<CR>", "tap: unknown puzzle id: nothing", "l")
 end)
 
 finish(failed == 0 and 0 or 1)

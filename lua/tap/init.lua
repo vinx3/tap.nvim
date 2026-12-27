@@ -3,7 +3,7 @@ local M = {}
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 
 M.opts = {
-  puzzle_dirs = { root .. "/puzzles", vim.fn.stdpath("data") .. "/fewerkeys/puzzles" },
+  puzzle_dirs = { root .. "/puzzles", vim.fn.stdpath("data") .. "/tap/puzzles" },
 }
 
 function M.setup(opts)
@@ -11,11 +11,11 @@ function M.setup(opts)
 end
 
 local function puzzles(quiet)
-  return require("fewerkeys.puzzle").list(M.opts.puzzle_dirs, quiet)
+  return require("tap.puzzle").list(M.opts.puzzle_dirs, quiet)
 end
 
 local function error_message(msg)
-  vim.notify("fewerkeys: " .. msg, vim.log.levels.ERROR)
+  vim.notify("tap: " .. msg, vim.log.levels.ERROR)
 end
 
 local function find(list, id)
@@ -27,17 +27,17 @@ local function find(list, id)
 end
 
 local function play(p)
-  require("fewerkeys.session").open(p)
+  require("tap.session").open(p)
 end
 
 local function pick()
   local list = puzzles()
   if #list == 0 then
-    return vim.notify("fewerkeys: no puzzles found", vim.log.levels.INFO)
+    return vim.notify("tap: no puzzles found", vim.log.levels.INFO)
   end
-  local best = require("fewerkeys.stats").by_puzzle(require("fewerkeys.stats").attempts())
+  local best = require("tap.stats").by_puzzle(require("tap.stats").attempts())
   vim.ui.select(list, {
-    prompt = "FewerKeys",
+    prompt = "Tap",
     format_item = function(p)
       return p.title .. "  " .. (best[p.id] and ("best %d keys"):format(best[p.id].count) or "new")
     end,
@@ -52,9 +52,9 @@ local subcommands = {}
 
 for _, name in ipairs({ "retry", "quit" }) do
   subcommands[name] = function()
-    local session = require("fewerkeys.session")
+    local session = require("tap.session")
     if not session.current then
-      return vim.notify("fewerkeys: no puzzle is running", vim.log.levels.INFO)
+      return vim.notify("tap: no puzzle is running", vim.log.levels.INFO)
     end
     if name == "quit" then
       return session.stop(session.current)
@@ -64,7 +64,7 @@ for _, name in ipairs({ "retry", "quit" }) do
 end
 
 function subcommands.new(range)
-  require("fewerkeys.author").new(range, M.opts.puzzle_dirs)
+  require("tap.author").new(range, M.opts.puzzle_dirs)
 end
 
 function subcommands.edit(_, id)
@@ -72,23 +72,23 @@ function subcommands.edit(_, id)
   if not p then
     return error_message("unknown puzzle id: " .. id)
   end
-  require("fewerkeys.author").edit(p, M.opts.puzzle_dirs)
+  require("tap.author").edit(p, M.opts.puzzle_dirs)
 end
 
 function subcommands.today()
   local list = puzzles()
   if #list == 0 then
-    return vim.notify("fewerkeys: no puzzles found", vim.log.levels.INFO)
+    return vim.notify("tap: no puzzles found", vim.log.levels.INFO)
   end
-  play(require("fewerkeys.stats").daily(list))
+  play(require("tap.stats").daily(list))
 end
 
 function subcommands.history()
-  require("fewerkeys.stats").history(puzzles(), play)
+  require("tap.stats").history(puzzles(), play)
 end
 
 function subcommands.coach()
-  require("fewerkeys.coach").open()
+  require("tap.coach").open()
 end
 
 -- `range` is { first, last } when the command was given one
@@ -98,7 +98,7 @@ function M.command(arg, range)
     return error_message("close the command-line window first")
   end
 
-  require("fewerkeys.coach").write_server()
+  require("tap.coach").write_server()
 
   local words = vim.split(arg, "%s+", { trimempty = true })
   local name = words[1]
@@ -107,7 +107,7 @@ function M.command(arg, range)
   end
   if subcommands[name] then
     if #words ~= (name == "edit" and 2 or 1) then
-      return error_message("usage: :FewerKeys " .. (name == "edit" and "edit <id>" or name))
+      return error_message("usage: :Tap " .. (name == "edit" and "edit <id>" or name))
     end
     return subcommands[name](range, words[2])
   end
@@ -127,7 +127,7 @@ function M.complete(arglead, cmdline)
   end
   local words
   -- is there already a whole argument before the one being completed?
-  local before = (cmdline or ""):match("F%a*%s+(%S+)%s")
+  local before = (cmdline or ""):match("T%a*%s+(%S+)%s")
   if not before then
     words = ids()
     vim.list_extend(words, { "retry", "quit", "new", "edit", "today", "history", "coach" })

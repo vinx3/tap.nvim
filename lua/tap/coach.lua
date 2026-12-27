@@ -54,7 +54,7 @@ local function puzzle_options()
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
   vim.bo[buf].swapfile = false
-  vim.bo[buf].filetype = "fewerkeys"
+  vim.bo[buf].filetype = "tappuzzle"
   local config = { relative = "editor", row = 0, col = 0, width = 1, height = 1, hide = true }
   local win = vim.api.nvim_open_win(buf, false, config)
   vim.api.nvim_win_call(win, function()
@@ -70,7 +70,7 @@ function M.write_server()
     return
   end
   pcall(function()
-    local dir = vim.fn.stdpath("data") .. "/fewerkeys"
+    local dir = vim.fn.stdpath("data") .. "/tap"
     vim.fn.mkdir(dir, "p")
     vim.fn.writefile({ vim.json.encode({ address = vim.v.servername }) }, dir .. "/server.json")
   end)
@@ -102,7 +102,7 @@ local function default_maps()
 end
 
 local function remapped_keys()
-  local keys = require("fewerkeys.keys")
+  local keys = require("tap.keys")
   local defaults = default_maps()
   local leaders = {}
   for _, name in ipairs({ "mapleader", "maplocalleader" }) do
@@ -127,7 +127,7 @@ end
 
 -- the newest entry of the log that can be read
 local function newest_attempt()
-  local path = vim.fn.stdpath("data") .. "/fewerkeys/attempts.jsonl"
+  local path = vim.fn.stdpath("data") .. "/tap/attempts.jsonl"
   local lines = vim.uv.fs_stat(path) and vim.fn.readfile(path) or {}
   for i = #lines, 1, -1 do
     local ok, a = pcall(vim.json.decode, lines[i])
@@ -138,7 +138,7 @@ local function newest_attempt()
 end
 
 local function find_puzzle(id)
-  for _, p in ipairs(require("fewerkeys.puzzle").list(require("fewerkeys").opts.puzzle_dirs, true)) do
+  for _, p in ipairs(require("tap.puzzle").list(require("tap").opts.puzzle_dirs, true)) do
     if p.id == id then
       return p
     end
@@ -149,7 +149,7 @@ end
 local function latest()
   local attempt, line = newest_attempt()
   if not attempt then
-    error("There is no attempt yet: solve a puzzle with :FewerKeys first.", 0)
+    error("There is no attempt yet: solve a puzzle with :Tap first.", 0)
   end
   local puzzle = find_puzzle(attempt.puzzle_id)
   if not puzzle then
@@ -167,7 +167,7 @@ local methods = {}
 
 function methods.context()
   local attempt, puzzle, stamp = latest()
-  local stats = require("fewerkeys.stats")
+  local stats = require("tap.stats")
   return {
     puzzle = puzzle,
     stamp = stamp,
@@ -184,11 +184,11 @@ function methods.context()
 end
 
 local float
--- the window and buffer of the client that :FewerKeys coach opened
+-- the window and buffer of the client that :Tap coach opened
 local terminal
 
 local function close_float()
-  pcall(vim.api.nvim_del_augroup_by_name, "fewerkeys_coach_float")
+  pcall(vim.api.nvim_del_augroup_by_name, "tap_coach_float")
   if float and vim.api.nvim_win_is_valid(float) then
     vim.api.nvim_win_close(float, true)
   end
@@ -203,7 +203,7 @@ end
 
 -- a float opened beside the client goes away once the player leaves or closes that terminal
 local function close_with_terminal()
-  local group = vim.api.nvim_create_augroup("fewerkeys_coach_float", {})
+  local group = vim.api.nvim_create_augroup("tap_coach_float", {})
   vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
     group = group,
     callback = function()
@@ -225,7 +225,7 @@ local function close_with_terminal()
 end
 
 function methods.show(params)
-  local session = require("fewerkeys.session").current
+  local session = require("tap.session").current
   local mode = vim.api.nvim_get_mode().mode
   local beside = in_terminal() and (mode == "t" or mode == "nt")
   local normal = mode == "n" or mode == "nt"
@@ -291,23 +291,23 @@ function M.rpc(request)
   return vim.base64.encode(vim.json.encode(reply))
 end
 
--- :FewerKeys coach
+-- :Tap coach
 function M.open()
   if not vim.uv.fs_stat(M.dir .. "/node_modules") then
-    local message = "fewerkeys: the coach is not installed, run: cd %s && npm install"
+    local message = "tap: the coach is not installed, run: cd %s && npm install"
     return vim.notify(message:format(vim.fn.shellescape(M.dir)), vim.log.levels.ERROR)
   end
-  local missing = "fewerkeys: could not start " .. M.node .. ", the coach needs Node"
+  local missing = "tap: could not start " .. M.node .. ", the coach needs Node"
   if vim.fn.executable(M.node) ~= 1 then
     return vim.notify(missing, vim.log.levels.ERROR)
   end
-  local session = require("fewerkeys.session")
+  local session = require("tap.session")
   local running = session.current
   local unsolved = running and not running.solved
   -- a log that cannot be read does not say that nothing was solved
   local readable, attempt = pcall(newest_attempt)
   if unsolved or (readable and not (attempt and find_puzzle(attempt.puzzle_id))) then
-    local message = "fewerkeys: solve a puzzle first, then the coach looks for a shorter way"
+    local message = "tap: solve a puzzle first, then the coach looks for a shorter way"
     if unsolved then
       message = message .. "; " .. session.missing(running)
     end

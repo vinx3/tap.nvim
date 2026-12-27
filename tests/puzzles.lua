@@ -1,7 +1,7 @@
 -- nvim --headless -u NONE -l tests/puzzles.lua [dir]
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 package.path = root .. "/lua/?.lua;" .. package.path
-local puzzle = require("fewerkeys.puzzle")
+local puzzle = require("tap.puzzle")
 local dir = arg[1] or (root .. "/puzzles")
 
 local passed, failed = 0, 0

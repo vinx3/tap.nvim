@@ -36,7 +36,7 @@ local function parse_utc(text)
 end
 
 local function data_file(name)
-  return vim.fn.stdpath("data") .. "/fewerkeys/" .. name
+  return vim.fn.stdpath("data") .. "/tap/" .. name
 end
 
 -- the solves in the log, and how many lines could not be read
@@ -76,11 +76,11 @@ function M.by_puzzle(attempts)
 end
 
 local function save_days(days)
-  local ok, err = require("fewerkeys.author").write(data_file("daily.json"), {
+  local ok, err = require("tap.author").write(data_file("daily.json"), {
     days = next(days) and days or vim.empty_dict(),
   })
   if not ok then
-    vim.notify("fewerkeys: could not save daily.json: " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("tap: could not save daily.json: " .. tostring(err), vim.log.levels.ERROR)
   end
 end
 
@@ -98,7 +98,7 @@ local function load_days()
   if not read then
     if not unreadable_reported then
       unreadable_reported = true
-      vim.notify("fewerkeys: cannot read daily.json, left it as it is", vim.log.levels.WARN)
+      vim.notify("tap: cannot read daily.json, left it as it is", vim.log.levels.WARN)
     end
     return session_days, false
   end
@@ -110,7 +110,7 @@ local function load_days()
     return days
   end)
   if not ok then
-    vim.notify("fewerkeys: daily.json was damaged and has been replaced", vim.log.levels.WARN)
+    vim.notify("tap: daily.json was damaged and has been replaced", vim.log.levels.WARN)
     save_days({})
     return {}, true
   end
@@ -179,7 +179,7 @@ end
 function M.history(puzzles, play)
   local attempts, damaged = M.attempts()
   if damaged > 0 then
-    local message = "fewerkeys: skipped %d damaged line%s in attempts.jsonl"
+    local message = "tap: skipped %d damaged line%s in attempts.jsonl"
     vim.notify(message:format(damaged, damaged == 1 and "" or "s"), vim.log.levels.WARN)
   end
   local stats = M.by_puzzle(attempts)
@@ -217,7 +217,7 @@ function M.history(puzzles, play)
   end
 
   local buf = vim.api.nvim_create_buf(false, true)
-  vim.api.nvim_buf_set_name(buf, "fewerkeys://history/" .. buf)
+  vim.api.nvim_buf_set_name(buf, "tap://history/" .. buf)
   vim.bo[buf].bufhidden = "wipe"
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
   vim.bo[buf].modifiable = false
@@ -235,7 +235,7 @@ function M.history(puzzles, play)
   vim.keymap.set("n", "<CR>", function()
     local p = rows[vim.api.nvim_win_get_cursor(0)[1]]
     if p and p.removed then
-      vim.notify("fewerkeys: this puzzle was removed", vim.log.levels.WARN)
+      vim.notify("tap: this puzzle was removed", vim.log.levels.WARN)
     elseif p then
       close()
       play(p)

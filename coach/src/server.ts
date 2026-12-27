@@ -1,4 +1,4 @@
-// the stdio MCP server "fewerkeys": last_attempt, try_keys, show_suggestion
+// the stdio MCP server "tap": last_attempt, try_keys, show_suggestion
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,7 +39,7 @@ export async function replay(job: {
   sandbox?: string;
   tmpRoot?: string;
 }): Promise<Result> {
-  const root = realpathSync(mkdtempSync(join(job.tmpRoot ?? tmpdir(), "fewerkeys-")));
+  const root = realpathSync(mkdtempSync(join(job.tmpRoot ?? tmpdir(), "tap-")));
   const temp = join(root, "in");
   mkdirSync(temp);
   try {
@@ -51,11 +51,11 @@ export async function replay(job: {
     writeFileSync(join(root, "profile.sb"), profile(nvim, temp, lua));
 
     // a bare environment: the keys could put any variable into the text
-    const env: Record<string, string> = { PATH: "/usr/bin:/bin", HOME: temp, TMPDIR: temp, FEWERKEYS_JOB: file };
+    const env: Record<string, string> = { PATH: "/usr/bin:/bin", HOME: temp, TMPDIR: temp, TAP_NVIM_JOB: file };
     for (const name of ["CONFIG", "DATA", "STATE", "CACHE"]) env[`XDG_${name}_HOME`] = temp;
     env.XDG_RUNTIME_DIR = temp;
 
-    const args = ["-f", join(root, "profile.sb"), nvim, "--clean", "--headless", "-n", "-i", "NONE", "-S", join(lua, "fewerkeys/replay.lua")];
+    const args = ["-f", join(root, "profile.sb"), nvim, "--clean", "--headless", "-n", "-i", "NONE", "-S", join(lua, "tap/replay.lua")];
     const output = await new Promise<string>((ok, no) => {
       const child = spawn(job.sandbox ?? "/usr/bin/sandbox-exec", args, { cwd: temp, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
       let out = "";
@@ -121,7 +121,7 @@ function refuseControls(keys: string) {
 }
 
 export function createServer(addr: string | undefined): McpServer {
-  const server = new McpServer({ name: "fewerkeys", version: "0.1.0" });
+  const server = new McpServer({ name: "tap", version: "0.1.0" });
   // the attempt being coached, so that a later solve cannot switch puzzles halfway
   let current: Context | undefined;
   const context = async () => (current ??= await rpc<Context>(addr, "context"));

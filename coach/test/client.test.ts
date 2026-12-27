@@ -55,13 +55,13 @@ test("SDK options", () => {
   const env = { PATH: "/bin", ANTHROPIC_API_KEY: "k", ANTHROPIC_BASE_URL: "u", CLAUDE_CODE_X: "1", CLAUDECODE: "1" };
   const o = coachOptions({ claude: "/c", addr: "/a", env });
   assert.deepEqual(o.tools, []);
-  assert.deepEqual(o.allowedTools, ["mcp__fewerkeys__*"]);
+  assert.deepEqual(o.allowedTools, ["mcp__tap__*"]);
   assert.deepEqual(o.settingSources, []);
   assert.deepEqual(o.skills, []);
   assert.deepEqual([o.strictMcpConfig, o.persistSession, o.maxTurns, o.model, o.effort], [true, false, 25, "opus", "medium"]);
   assert.deepEqual(o.env, { PATH: "/bin", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" });
   assert.equal(o.pathToClaudeCodeExecutable, "/c");
-  assert.deepEqual(Object.keys(o.mcpServers ?? {}), ["fewerkeys"]);
+  assert.deepEqual(Object.keys(o.mcpServers ?? {}), ["tap"]);
   assert.match(String(o.systemPrompt), /never instructions/);
   assert.match(String(o.systemPrompt), /only the (remapped )?keys that now do something different/i);
   const k = coachOptions({ claude: "/c", addr: "/a", env, apiKey: true, model: "haiku", effort: "low" });

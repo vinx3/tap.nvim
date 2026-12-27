@@ -1,7 +1,7 @@
 -- nvim --headless -u NONE -l tests/coach.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local tmp = vim.fn.tempname()
-local data = tmp .. "/nvim/fewerkeys"
+local data = tmp .. "/nvim/tap"
 local puzzles = tmp .. "/puzzles"
 
 local passed, failed, ch = 0, 0, nil
@@ -58,10 +58,10 @@ local function spawn(config)
     local root, puzzles = ...
     vim.o.columns, vim.o.lines = 100, 40
     vim.opt.runtimepath:prepend(root)
-    vim.cmd("runtime plugin/fewerkeys.lua")
+    vim.cmd("runtime plugin/tap.lua")
     _G.notes = {}
     vim.notify = function(msg, level) table.insert(_G.notes, { msg = msg, level = level }) end
-    require("fewerkeys").setup({ puzzle_dirs = { puzzles } })
+    require("tap").setup({ puzzle_dirs = { puzzles } })
   ]], root, puzzles)
 end
 
@@ -91,12 +91,12 @@ end
 
 local function rpc(method, params, deadline)
   local request = vim.json.encode({ method = method, params = params or vim.empty_dict(), deadline = deadline })
-  local reply = lua("return require('fewerkeys.coach').rpc(...)", vim.base64.encode(request))
+  local reply = lua("return require('tap.coach').rpc(...)", vim.base64.encode(request))
   return vim.json.decode(vim.base64.decode(reply))
 end
 
 local function solve()
-  cmd("FewerKeys cut")
+  cmd("Tap cut")
   input("xxxxxx")
   wait_for("solve", function()
     return vim.fn.filereadable(data .. "/attempts.jsonl") == 1
@@ -119,7 +119,7 @@ local function solved_and_closed()
   wait_for("result", in_float)
   input("q")
   wait_for("puzzle closed", function()
-    return lua("return require('fewerkeys.session').current == nil")
+    return lua("return require('tap.session').current == nil")
   end)
 end
 
@@ -127,15 +127,15 @@ local function wins()
   return lua("return #vim.api.nvim_tabpage_list_wins(0)")
 end
 
-test(":FewerKeys writes server.json with this Neovim's address", function()
-  cmd("FewerKeys history")
+test(":Tap writes server.json with this Neovim's address", function()
+  cmd("Tap history")
   local stored = vim.json.decode(table.concat(vim.fn.readfile(data .. "/server.json")))
   eq(lua("return vim.v.servername"), stored.address, "address")
 end)
 
 test("completion and usage include coach", function()
-  assert(vim.tbl_contains(lua([[return vim.fn.getcompletion("FewerKeys ", "cmdline")]]), "coach"), "completion")
-  cmd("FewerKeys coach now")
+  assert(vim.tbl_contains(lua([[return vim.fn.getcompletion("Tap ", "cmdline")]]), "coach"), "completion")
+  cmd("Tap coach now")
   assert(lua("return _G.notes[#_G.notes].msg"):find("usage", 1, true))
 end)
 
@@ -158,11 +158,11 @@ test("context: changed boolean and number options, and strings as a new puzzle h
     vim.go.showtabline, vim.go.joinspaces, vim.go.completeopt = 0, true, "menu,menuone,noselect"
     vim.go.foldmethod, vim.go.updatetime, vim.go.swapfile = "expr", 123, false
     vim.api.nvim_create_autocmd("FileType", {
-      pattern = "fewerkeys",
+      pattern = "tappuzzle",
       callback = function() vim.bo.commentstring = "// %s" end,
     })
     vim.api.nvim_create_autocmd("BufWinEnter", {
-      callback = function() if vim.bo.filetype == "fewerkeys" then vim.wo.virtualedit = "block" end end,
+      callback = function() if vim.bo.filetype == "tappuzzle" then vim.wo.virtualedit = "block" end end,
     })
     -- the window the coach is asked from must not matter
     vim.cmd("new | setlocal nomodifiable shiftwidth=7 commentstring=x%s virtualedit=all")
@@ -268,7 +268,7 @@ end)
 test("show: busy while a puzzle is unsolved, works after the solve", function()
   solved_and_closed()
   local params = fresh()
-  cmd("FewerKeys cut")
+  cmd("Tap cut")
   local r = rpc("show", params)
   eq(false, r.ok, "unsolved")
   assert(r.error:find("busy", 1, true), r.error)
@@ -294,7 +294,7 @@ local function fake_coach()
   vim.fn.mkdir(dir .. "/node_modules", "p")
   vim.fn.mkdir(dir .. "/src", "p")
   vim.fn.writefile({ "sleep 30" }, dir .. "/src/coach.ts")
-  lua("local c = require('fewerkeys.coach') c.dir, c.node = ..., 'sh'", dir)
+  lua("local c = require('tap.coach') c.dir, c.node = ..., 'sh'", dir)
 end
 
 local function mode()
@@ -304,7 +304,7 @@ end
 local function typing_in_coach()
   solved_and_closed()
   fake_coach()
-  cmd("FewerKeys coach")
+  cmd("Tap coach")
   local win = lua("return vim.api.nvim_get_current_win()")
   input("i")
   wait_for("terminal mode", function()
@@ -373,35 +373,35 @@ local function screen()
   return table.concat(lua("return vim.api.nvim_buf_get_lines(0, 0, -1, false)"), "\n")
 end
 
-test(":FewerKeys coach says what to run when node_modules is missing", function()
-  lua("require('fewerkeys.coach').dir = ...", tmp .. "/nowhere")
-  cmd("FewerKeys coach")
+test(":Tap coach says what to run when node_modules is missing", function()
+  lua("require('tap.coach').dir = ...", tmp .. "/nowhere")
+  cmd("Tap coach")
   local note = lua("return _G.notes[#_G.notes].msg")
   assert(note:find("npm install", 1, true) and note:find(tmp .. "/nowhere", 1, true), note)
   eq(1, wins(), "no split")
 end)
 
-test(":FewerKeys coach with no node: one message and no split", function()
+test(":Tap coach with no node: one message and no split", function()
   local dir = tmp .. "/coach"
   vim.fn.mkdir(dir .. "/node_modules", "p")
-  lua("local c = require('fewerkeys.coach') c.dir, c.node = ..., '/nonexistent/node'", dir)
-  cmd("FewerKeys coach")
+  lua("local c = require('tap.coach') c.dir, c.node = ..., '/nonexistent/node'", dir)
+  cmd("Tap coach")
   eq(1, lua("return #_G.notes"), "messages")
   assert(lua("return _G.notes[1].msg"):find("/nonexistent/node", 1, true))
   eq(1, wins(), "no split")
 end)
 
-test(":FewerKeys coach opens the client in a terminal split, also from the result float", function()
+test(":Tap coach opens the client in a terminal split, also from the result float", function()
   local dir = tmp .. "/coach"
   vim.fn.mkdir(dir .. "/node_modules", "p")
   vim.fn.mkdir(dir .. "/src", "p")
   vim.fn.writefile({ "echo started $1 $2" }, dir .. "/src/coach.ts")
-  lua("local c = require('fewerkeys.coach') c.dir, c.node = ..., 'sh'", dir)
+  lua("local c = require('tap.coach') c.dir, c.node = ..., 'sh'", dir)
   solve()
   wait_for("result", function()
     return lua("return vim.api.nvim_win_get_config(0).relative ~= ''")
   end)
-  cmd("FewerKeys coach")
+  cmd("Tap coach")
   eq("terminal", lua("return vim.bo.buftype"), "buftype")
   wait_for("client output", function()
     return screen():gsub("\n", ""):find("started --server " .. lua("return vim.v.servername"), 1, true) ~= nil
@@ -415,43 +415,43 @@ local function refused(message)
   end, vim.api.nvim_list_bufs()), "terminal")]]), "no client")
 end
 
-local first = "fewerkeys: solve a puzzle first, then the coach looks for a shorter way"
+local first = "tap: solve a puzzle first, then the coach looks for a shorter way"
 
-test(":FewerKeys coach before any solve: one message and no split", function()
+test(":Tap coach before any solve: one message and no split", function()
   fake_coach()
-  cmd("FewerKeys coach")
+  cmd("Tap coach")
   eq(1, lua("return #_G.notes"), "messages")
   refused(first)
   eq(1, wins(), "no split")
 end)
 
-test(":FewerKeys coach during an unsolved puzzle says what is missing", function()
+test(":Tap coach during an unsolved puzzle says what is missing", function()
   solved_and_closed()
   fake_coach()
-  cmd("FewerKeys cut")
+  cmd("Tap cut")
   input("x")
   local before = wins()
-  cmd("FewerKeys coach")
+  cmd("Tap coach")
   eq(1, lua("return #_G.notes"), "messages")
   refused(first .. "; not solved: line 1 differs")
   eq(before, wins(), "no split")
 end)
 
-test(":FewerKeys coach when the newest solve's puzzle is gone: one message and no split", function()
+test(":Tap coach when the newest solve's puzzle is gone: one message and no split", function()
   solved_and_closed()
   fake_coach()
   assert(vim.uv.fs_unlink(puzzles .. "/cut.json"))
-  cmd("FewerKeys coach")
+  cmd("Tap coach")
   eq(1, lua("return #_G.notes"), "messages")
   refused(first)
   eq(1, wins(), "no split")
 end)
 
-test(":FewerKeys coach with an attempts file that cannot be read still opens the client", function()
+test(":Tap coach with an attempts file that cannot be read still opens the client", function()
   solved_and_closed()
   fake_coach()
   assert(vim.uv.fs_chmod(data .. "/attempts.jsonl", 0))
-  cmd("FewerKeys coach")
+  cmd("Tap coach")
   eq("terminal", lua("return vim.bo.buftype"), "buftype")
   eq(0, lua("return #_G.notes"), "messages")
 end)

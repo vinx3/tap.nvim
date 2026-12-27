@@ -19,7 +19,7 @@ function M.matches(lines, target_lines)
   return vim.deep_equal(normalize(lines), normalize(target_lines))
 end
 
--- ids are :FewerKeys arguments, so they must not collide with its subcommands
+-- ids are :Tap arguments, so they must not collide with its subcommands
 local reserved = {}
 for _, word in ipairs({ "retry", "quit", "new", "edit", "today", "history", "import", "coach" }) do
   reserved[word] = true
@@ -37,7 +37,7 @@ local function validate(p)
     end
   end
   if not p.id:match("^[a-z0-9-]+$") or reserved[p.id] then
-    return "id must be lowercase letters, digits or '-', and not a :FewerKeys subcommand"
+    return "id must be lowercase letters, digits or '-', and not a :Tap subcommand"
   end
   if p.title:match("[\r\n]") then
     return "title must be a single line"
@@ -82,7 +82,7 @@ function M.list(dirs, quiet)
   local list, seen = {}, {}
   local function warn(path, reason)
     if not quiet then
-      vim.notify(("fewerkeys: skipped %s: %s"):format(path, reason), vim.log.levels.WARN)
+      vim.notify(("tap: skipped %s: %s"):format(path, reason), vim.log.levels.WARN)
     end
   end
   for _, dir in ipairs(dirs) do

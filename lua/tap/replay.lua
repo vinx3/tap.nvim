@@ -1,4 +1,4 @@
--- nvim --clean --headless -S replay.lua, only ever under sandbox-exec, with the job file in $FEWERKEYS_JOB
+-- nvim --clean --headless -S replay.lua, only ever under sandbox-exec, with the job file in $TAP_NVIM_JOB
 -- types candidate keys into this Neovim and prints what came of them as one line of JSON
 local function emit(result)
   -- headless Neovim prints :p and :ls here too, so the result takes the last line
@@ -30,7 +30,7 @@ end
 local completes = { [vim.keycode("<C-n>")] = true, [vim.keycode("<C-p>")] = true, [vim.keycode("<C-x>")] = true }
 
 local function replay()
-  local job = vim.json.decode(table.concat(vim.fn.readfile(vim.env.FEWERKEYS_JOB), "\n"))
+  local job = vim.json.decode(table.concat(vim.fn.readfile(vim.env.TAP_NVIM_JOB), "\n"))
 
   -- before any key is typed: a write outside the temp folder must not work
   local canary = io.open(job.canary, "w")
@@ -45,8 +45,8 @@ local function replay()
 
   local lua_dir = vim.fn.fnamemodify(debug.getinfo(1, "S").source:match("^@(.*)"), ":p:h:h")
   package.path = lua_dir .. "/?.lua;" .. package.path
-  local keys = require("fewerkeys.keys")
-  local puzzle = require("fewerkeys.puzzle")
+  local keys = require("tap.keys")
+  local puzzle = require("tap.puzzle")
 
   -- the keys get no way to call into C: past the preloader and the two Lua loaders are the C ones
   package.loaded.ffi, package.preload.ffi, package.loadlib = nil, nil, nil
@@ -108,7 +108,7 @@ local function replay()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.bo[buf].bufhidden = "wipe"
     vim.bo[buf].swapfile = false
-    vim.bo[buf].filetype = "fewerkeys"
+    vim.bo[buf].filetype = "tappuzzle"
     if syntax then
       vim.bo[buf].syntax = syntax
     end
@@ -162,7 +162,7 @@ local function replay()
     if typed ~= "" and here and not unfinished then
       keys.record(log, typed, 0)
     end
-  end, vim.api.nvim_create_namespace("fewerkeys_replay"))
+  end, vim.api.nvim_create_namespace("tap_replay"))
 
   local function left()
     return rest ~= "" or at <= #tokens

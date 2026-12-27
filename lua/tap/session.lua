@@ -1,5 +1,5 @@
-local keys = require("fewerkeys.keys")
-local puzzle = require("fewerkeys.puzzle")
+local keys = require("tap.keys")
+local puzzle = require("tap.puzzle")
 
 local M = {}
 
@@ -13,8 +13,8 @@ end
 local function disable_which_key()
   pcall(function()
     local disabled = require("which-key.config").disable.ft
-    if not vim.tbl_contains(disabled, "fewerkeys") then
-      table.insert(disabled, "fewerkeys")
+    if not vim.tbl_contains(disabled, "tappuzzle") then
+      table.insert(disabled, "tappuzzle")
     end
   end)
 end
@@ -31,7 +31,7 @@ local function exclude_cmdwin(buf)
     end
     bufs[buf] = nil
     -- without noautocmd the vim ftplugin is undone, and with it 'iskeyword' and the ]] maps
-    vim.cmd("noautocmd setlocal filetype=fewerkeys")
+    vim.cmd("noautocmd setlocal filetype=tappuzzle")
   end)
 end
 
@@ -52,7 +52,7 @@ local function in_normal_mode(fn)
     return fn()
   end
   M.pending = fn
-  local queued = "<C-\\><C-n><Cmd>lua require('fewerkeys.session').resume()<CR>"
+  local queued = "<C-\\><C-n><Cmd>lua require('tap.session').resume()<CR>"
   vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(queued, true, true, true), "ni", false)
   -- an error from a pending operator throws away queued keys, so also resume from the main loop
   vim.schedule(M.resume)
@@ -74,7 +74,7 @@ local function scratch(lines, syntax)
   vim.b[buf].completion = false
   vim.b[buf].minipairs_disable = true
   vim.b[buf].autoformat = false
-  vim.bo[buf].filetype = "fewerkeys"
+  vim.bo[buf].filetype = "tappuzzle"
   if syntax then
     vim.bo[buf].syntax = syntax
   end
@@ -214,12 +214,12 @@ end
 
 local function save(attempt)
   local ok, err = pcall(function()
-    local dir = vim.fn.stdpath("data") .. "/fewerkeys"
+    local dir = vim.fn.stdpath("data") .. "/tap"
     vim.fn.mkdir(dir, "p")
     assert(vim.fn.writefile({ vim.json.encode(attempt) }, dir .. "/attempts.jsonl", "a") == 0, "write failed")
   end)
   if not ok then
-    vim.notify("fewerkeys: could not save the attempt: " .. tostring(err), vim.log.levels.ERROR)
+    vim.notify("tap: could not save the attempt: " .. tostring(err), vim.log.levels.ERROR)
   end
 end
 
@@ -318,7 +318,7 @@ local function count_keys(s)
     if not ok and not reported then
       reported = true
       vim.schedule(function()
-        vim.notify("fewerkeys: key counting failed, the count may be low: " .. tostring(err), vim.log.levels.ERROR)
+        vim.notify("tap: key counting failed, the count may be low: " .. tostring(err), vim.log.levels.ERROR)
       end)
     end
   end, s.ns)
@@ -337,7 +337,7 @@ end
 
 local function refuse(message)
   vim.schedule(function()
-    vim.notify(("fewerkeys: %s (no :w needed)"):format(message), vim.log.levels.WARN)
+    vim.notify(("tap: %s (no :w needed)"):format(message), vim.log.levels.WARN)
   end)
 end
 
@@ -373,7 +373,7 @@ local function map_saves(s)
     for _, map in ipairs(vim.api.nvim_get_keymap(mode)) do
       local command, rest = (map.rhs or ""):match("^<[Cc][Mm][Dd]>(.-)<[Cc][Rr]>(.*)$")
       if command and map.expr == 0 and not command:find("|", 1, true) and is_write(parse(command)) then
-        local rhs = "<Cmd>lua require('fewerkeys.session').save_key()<CR>" .. rest
+        local rhs = "<Cmd>lua require('tap.session').save_key()<CR>" .. rest
         vim.api.nvim_buf_set_keymap(s.buf, mode, map.lhs, rhs, {
           noremap = map.noremap == 1,
           silent = map.silent == 1,
@@ -385,7 +385,7 @@ local function map_saves(s)
   end
 end
 
--- :FewerKeys commands steer the plugin, so their keys leave the attempt again (D070)
+-- :Tap commands steer the plugin, so their keys leave the attempt again (D070)
 local function uncount_command(s)
   local before = s.colon
   s.colon = nil
@@ -393,7 +393,7 @@ local function uncount_command(s)
     return
   end
   local command = parse(vim.fn.getcmdline())
-  if not command or command.cmd ~= "FewerKeys" then
+  if not command or command.cmd ~= "Tap" then
     return
   end
   for i = #s.keys, before + 1, -1 do
@@ -496,7 +496,7 @@ local function open(p)
   fit_header(s)
 
   s.ns = vim.api.nvim_create_namespace("")
-  s.group = vim.api.nvim_create_augroup("fewerkeys_session_" .. s.ns, {})
+  s.group = vim.api.nvim_create_augroup("tap_session_" .. s.ns, {})
   s.timer = vim.uv.new_timer()
   M.current = s
 

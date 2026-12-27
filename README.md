@@ -10,9 +10,9 @@ In grappling, you tap when you're caught. It isn't losing. You reset, work out w
 
 tap does the same with Vim. A puzzle shows you some text and what it should become. You solve it with what you know, or you get caught. Either way, the coach shows you what you missed, and you go again.
 
-The name has a second meaning, and it's the one that sticks: **you tap fewer keys**. Most of us learn one way to make an edit and repeat it for years, holding `x` where `dt:` would do. It works, so nothing ever tells you there's a shorter way. We wanted something that does.
+The name has a second meaning, and it's the one that sticks: **you tap fewer keys**. Most of us learn one way to make an edit and repeat it for years, holding `x` where `dt:` would do. It works, so nothing ever tells you there's a shorter way. I wanted something that does.
 
-We liked [VimGolf](https://www.vimgolf.com) and [VimDaily](https://vimdaily.vercel.app/today), but we wanted to practise in our own editor, with our own settings, and to get an explanation along with the score. So we built this.
+There are other projects that help you a lot with Vim. None of them gave me the experience I wanted: solving puzzles inside my own editor, with my own settings, and learning the shorter way right there. So I built tap.
 
 ## How it works
 
@@ -21,7 +21,7 @@ We liked [VimGolf](https://www.vimgolf.com) and [VimDaily](https://vimdaily.verc
 3. **Ask the coach** with `:Tap coach`, whether you solved it or you're stuck.
 4. **Go again.** `r` on the result retries, and `:Tap history` keeps your best scores and your streak.
 
-There are 30 puzzles, each built around one skill: text objects, `.`, macros, visual block, `:g`, `:s`, `:sort` and more. You can [write your own](#write-your-own) too.
+There are 30 puzzles, all written for tap and each built around one skill: text objects, `.`, macros, visual block, `:g`, `:s`, `:sort` and more. You can [write your own](#write-your-own) too.
 
 ## The coach
 
@@ -46,7 +46,6 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 ```lua
 {
   "vinx3/tap.nvim",
-  url = "git@github.com:vinx3/tap.nvim.git", -- while the repo is private: needs access and an SSH key
   build = "cd coach && npm install", -- only the coach needs this
   cmd = "Tap",
   opts = {},
@@ -132,6 +131,6 @@ nvim --headless -u NONE -l tests/coach.lua    # also run.lua, commands.lua, puzz
 
 Each bundled puzzle has a slow and a short solution in `tests/solutions.json`, and the tests replay both.
 
-## Thanks
+## License
 
-The idea comes from VimGolf and VimDaily. The puzzles here were written for tap, and none are taken from them.
+[MIT](LICENSE). The coach installs Anthropic's Claude Agent SDK, which comes with its own terms.

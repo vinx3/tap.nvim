@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170.4 523.0" width="1170" height="523" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14">
+<rect width="1170.4" height="523.0" rx="10" fill="#1c1c1c"/>
+<circle cx="24" cy="17" r="6" fill="#ff5f57"/>
+<circle cx="44" cy="17" r="6" fill="#febc2e"/>
+<circle cx="64" cy="17" r="6" fill="#28c840"/>
+<rect x="333.2" y="148" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="148" width="59.1" height="19" fill="#87afaf"/>
+<rect x="400.4" y="148" width="453.9" height="19" fill="#262626"/>
+<rect x="333.2" y="167" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="167" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="167" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="186" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="186" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="186" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="205" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="205" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="205" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="224" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="224" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="224" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="243" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="243" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="243" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="262" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="262" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="262" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="281" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="281" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="281" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="300" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="300" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="300" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="319" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="319" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="319" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="338" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="338" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="338" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="357" width="8.7" height="19" fill="#262626"/>
+<rect x="341.6" y="357" width="504.3" height="19" fill="#262626"/>
+<rect x="845.6" y="357" width="8.7" height="19" fill="#262626"/>
+<rect x="333.2" y="376" width="521.1" height="19" fill="#262626"/>
+<rect x="778.4" y="53" width="8.4" height="19" fill="#c7c7c7" opacity="0.55"/>
+<text x="14.0" y="48.0" fill="#c7c7c7" textLength="159.6" xml:space="preserve">Quiet While Brewing</text>
+<text x="770.0" y="48.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="778.4" y="48.0" fill="#d7af5f" textLength="378.0" xml:space="preserve" font-weight="bold">&lt; to type a question, q closes the suggestion</text>
+<text x="770.0" y="67.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="14.0" y="86.0" fill="#c7c7c7" textLength="495.6" xml:space="preserve">Remove every debug print line. Leave no blank lines behind.</text>
+<text x="770.0" y="86.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="14.0" y="105.0" fill="#4e4e4e" textLength="764.4" xml:space="preserve">─────────────────────────────────────────────┬────────────────────────────────────────────┤</text>
+<text x="22.4" y="124.0" fill="#8a8a8a" textLength="184.8" xml:space="preserve">keys: 106  time: 11.8s</text>
+<text x="392.0" y="124.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="408.8" y="124.0" fill="#8a8a8a" textLength="252.0" xml:space="preserve">target (checked automatically)</text>
+<text x="770.0" y="124.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="14.0" y="143.0" fill="#87afaf" textLength="67.2" xml:space="preserve">function</text>
+<text x="89.6" y="143.0" fill="#c7c7c7" textLength="75.6" xml:space="preserve">brew(pot)</text>
+<text x="392.0" y="143.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="400.4" y="143.0" fill="#87afaf" textLength="67.2" xml:space="preserve">function</text>
+<text x="476.0" y="143.0" fill="#c7c7c7" textLength="75.6" xml:space="preserve">brew(pot)</text>
+<text x="770.0" y="143.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="778.4" y="143.0" fill="#c7c7c7" textLength="369.6" xml:space="preserve">You solved it in 106 keys. The most wasteful</text>
+<text x="30.8" y="162.0" fill="#c7c7c7" textLength="33.6" xml:space="preserve">pot:</text>
+<text x="64.4" y="162.0" fill="#87afaf" textLength="33.6" xml:space="preserve">heat</text>
+<text x="98.0" y="162.0" fill="#c7c7c7" textLength="8.4" xml:space="preserve">(</text>
+<text x="106.4" y="162.0" fill="#d75f87" textLength="16.8" xml:space="preserve">90</text>
+<text x="123.2" y="162.0" fill="#c7c7c7" textLength="8.4" xml:space="preserve">)</text>
+<text x="333.2" y="162.0" fill="#87afaf" textLength="8.4" xml:space="preserve">╭</text>
+<text x="350.0" y="162.0" fill="#1c1c1c" textLength="42.0" xml:space="preserve" font-weight="bold">Coach</text>
+<text x="400.4" y="162.0" fill="#87afaf" textLength="453.6" xml:space="preserve">─────────────────────────────────────────────────────╮</text>
+<text x="854.0" y="162.0" fill="#c7c7c7" textLength="302.4" xml:space="preserve">holding `x` to empty each print line</text>
+<text x="30.8" y="181.0" fill="#c7c7c7" textLength="33.6" xml:space="preserve">pot:</text>
+<text x="64.4" y="181.0" fill="#87afaf" textLength="25.2" xml:space="preserve">add</text>
+<text x="89.6" y="181.0" fill="#c7c7c7" textLength="8.4" xml:space="preserve">(</text>
+<text x="98.0" y="181.0" fill="#5faf5f" textLength="67.2" xml:space="preserve">"leaves"</text>
+<text x="165.2" y="181.0" fill="#c7c7c7" textLength="8.4" xml:space="preserve">)</text>
+<text x="333.2" y="181.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="181.0" fill="#e4e4e4" textLength="226.8" xml:space="preserve">puzzle: Quiet While Brewing</text>
+<text x="845.6" y="181.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="181.0" fill="#c7c7c7" textLength="302.4" xml:space="preserve">ing `i&lt;Del&gt;&lt;Esc&gt;` to join away the b</text>
+<text x="30.8" y="200.0" fill="#c7c7c7" textLength="33.6" xml:space="preserve">pot:</text>
+<text x="64.4" y="200.0" fill="#87afaf" textLength="42.0" xml:space="preserve">steep</text>
+<text x="106.4" y="200.0" fill="#c7c7c7" textLength="8.4" xml:space="preserve">(</text>
+<text x="114.8" y="200.0" fill="#d75f87" textLength="8.4" xml:space="preserve">3</text>
+<text x="123.2" y="200.0" fill="#c7c7c7" textLength="8.4" xml:space="preserve">)</text>
+<text x="333.2" y="200.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="200.0" fill="#e4e4e4" textLength="117.6" xml:space="preserve">your keys: 106</text>
+<text x="845.6" y="200.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="862.4" y="200.0" fill="#c7c7c7" textLength="75.6" xml:space="preserve">was left.</text>
+<text x="30.8" y="219.0" fill="#af87af" textLength="50.4" xml:space="preserve">return</text>
+<text x="89.6" y="219.0" fill="#c7c7c7" textLength="25.2" xml:space="preserve">pot</text>
+<text x="333.2" y="219.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="219.0" fill="#e4e4e4" textLength="109.2" xml:space="preserve">suggested: 11</text>
+<text x="845.6" y="219.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="14.0" y="238.0" fill="#87afaf" textLength="25.2" xml:space="preserve">end</text>
+<text x="333.2" y="238.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="845.6" y="238.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="238.0" fill="#c7c7c7" textLength="168.0" xml:space="preserve">instead, at 11 keys:</text>
+<text x="333.2" y="257.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="257.0" fill="#e4e4e4" textLength="117.6" xml:space="preserve">:g/DEBUG/d&lt;CR&gt;</text>
+<text x="845.6" y="257.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="333.2" y="276.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="845.6" y="276.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="276.0" fill="#c7c7c7" textLength="58.8" xml:space="preserve">/d&lt;CR&gt;`</text>
+<text x="333.2" y="295.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="295.0" fill="#e4e4e4" textLength="403.2" xml:space="preserve">tested with your settings, not your key mappings</text>
+<text x="845.6" y="295.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="333.2" y="314.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="845.6" y="314.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="314.0" fill="#c7c7c7" textLength="302.4" xml:space="preserve">rn/d` deletes every line that matche</text>
+<text x="333.2" y="333.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="333.0" fill="#e4e4e4" textLength="495.6" xml:space="preserve">:g/pattern/d runs the delete command on every line matching</text>
+<text x="845.6" y="333.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="333.0" fill="#c7c7c7" textLength="302.4" xml:space="preserve">tern, newline included, so no blanks</text>
+<text x="333.2" y="352.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="352.0" fill="#e4e4e4" textLength="453.6" xml:space="preserve">the pattern. One command removes all four debug lines,</text>
+<text x="845.6" y="352.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="352.0" fill="#c7c7c7" textLength="302.4" xml:space="preserve">You describe *what* to remove rather</text>
+<text x="333.2" y="371.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="341.6" y="371.0" fill="#e4e4e4" textLength="411.6" xml:space="preserve">newlines included, wherever they are in the file.</text>
+<text x="845.6" y="371.0" fill="#87afaf" textLength="8.4" xml:space="preserve">│</text>
+<text x="854.0" y="371.0" fill="#c7c7c7" textLength="302.4" xml:space="preserve">iting each line, so it takes the sam</text>
+<text x="333.2" y="390.0" fill="#87afaf" textLength="520.8" xml:space="preserve">╰ q close ───────────────────────────────────────────────────╯</text>
+<text x="862.4" y="390.0" fill="#c7c7c7" textLength="294.0" xml:space="preserve">for four debug lines or four hundre</text>
+<text x="392.0" y="409.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="770.0" y="409.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="778.4" y="409.0" fill="#c7c7c7" textLength="16.8" xml:space="preserve">d.</text>
+<text x="392.0" y="428.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="770.0" y="428.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="392.0" y="447.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="770.0" y="447.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="778.4" y="447.0" fill="#c7c7c7" textLength="378.0" xml:space="preserve">In real files, run `:g/DEBUG/p` first to prev</text>
+<text x="392.0" y="466.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="770.0" y="466.0" fill="#4e4e4e" textLength="8.4" xml:space="preserve">│</text>
+<text x="778.4" y="466.0" fill="#c7c7c7" textLength="327.6" xml:space="preserve">iew the matches before you delete them.</text>
+</svg>

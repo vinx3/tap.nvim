@@ -145,30 +145,58 @@ local function find_puzzle(id)
   end
 end
 
--- the newest attempt, its puzzle, and a stamp that changes when either does
-local function latest()
-  local attempt, line = newest_attempt()
-  if not attempt then
-    error("There is no attempt yet: solve a puzzle with :Tap first.", 0)
+-- the puzzle that is open and unsolved, or nil
+local function open_session()
+  local s = require("tap.session").current
+  if s and not s.solved then
+    return s
   end
-  local puzzle = find_puzzle(attempt.puzzle_id)
-  if not puzzle then
-    error(("The puzzle %s of your last attempt is gone."):format(attempt.puzzle_id), 0)
+end
+
+-- a restart or a new puzzle gets a new key list, so the list tells one run from the next
+local runs = setmetatable({}, { __mode = "k" })
+
+local function run_id(keys)
+  runs[keys] = runs[keys] or vim.uv.hrtime()
+  return runs[keys]
+end
+
+-- the attempt on the open puzzle, or else the newest one, its puzzle, and a stamp that changes when either does
+local function latest()
+  local s = open_session()
+  local attempt, line, puzzle
+  if s then
+    local last = s.keys[#s.keys]
+    attempt = { keys = s.keys, count = #s.keys, ms = last and last.ms_since_first_key or 0 }
+    line, puzzle = "open " .. run_id(s.keys), s.puzzle
+  else
+    attempt, line = newest_attempt()
+    if not attempt then
+      error("There is no attempt yet: open a puzzle with :Tap first.", 0)
+    end
+    puzzle = find_puzzle(attempt.puzzle_id)
+    if not puzzle then
+      error(("The puzzle %s of your last attempt is gone."):format(attempt.puzzle_id), 0)
+    end
   end
   local fields = {}
   for _, name in ipairs({ "id", "title", "prompt", "start", "target", "cursor", "syntax" }) do
     fields[name] = puzzle[name]
   end
   -- vim.inspect sorts keys, so equal puzzles give equal stamps
-  return attempt, fields, { attempt = vim.fn.sha256(line), puzzle = vim.fn.sha256(vim.inspect(fields)) }
+  return attempt, fields, { attempt = vim.fn.sha256(line), puzzle = vim.fn.sha256(vim.inspect(fields)) }, s
 end
 
 local methods = {}
 
 function methods.context()
-  local attempt, puzzle, stamp = latest()
+  local attempt, puzzle, stamp, s = latest()
   local stats = require("tap.stats")
-  return {
+  -- an open puzzle does not need the log, so one that cannot be read only loses the best score
+  local _, best = pcall(function()
+    return stats.by_puzzle(stats.attempts())[puzzle.id]
+  end)
+  local context = {
     puzzle = puzzle,
     stamp = stamp,
     keys = table.concat(vim.tbl_map(function(k)
@@ -176,15 +204,26 @@ function methods.context()
     end, attempt.keys)),
     count = attempt.count,
     ms = attempt.ms,
-    best = stats.by_puzzle(stats.attempts())[puzzle.id],
+    best = type(best) == "table" and best or nil,
+    solved = not s,
     remapped_keys = remapped_keys(),
     options = puzzle_options(),
     progpath = vim.v.progpath,
   }
+  if s then
+    -- with a NUL in it, strcharpart() would get a Blob
+    local text = table.concat(vim.api.nvim_buf_get_lines(s.buf, 0, -1, false), "\n"):gsub("%z", "^@")
+    local cursor = vim.api.nvim_win_get_cursor(s.play_win)
+    context.text = vim.fn.strcharpart(text, 0, 10000)
+    context.cursor_now = { line = cursor[1] - 1, col = cursor[2] }
+    -- the mode of another window, such as the coach's split, says nothing about the puzzle
+    context.mode = vim.api.nvim_get_current_buf() == s.buf and vim.api.nvim_get_mode().mode or "n"
+  end
+  return context
 end
 
 local float
--- the window and buffer of the client that :Tap coach opened
+-- the window, buffer and job of the client that :Tap coach opened
 local terminal
 
 local function close_float()
@@ -225,12 +264,13 @@ local function close_with_terminal()
 end
 
 function methods.show(params)
-  local session = require("tap.session").current
+  local unsolved = open_session()
   local mode = vim.api.nvim_get_mode().mode
   local beside = in_terminal() and (mode == "t" or mode == "nt")
   local normal = mode == "n" or mode == "nt"
-  if (session and not session.solved) or not (beside or normal) or vim.fn.getcmdwintype() ~= "" then
-    error("The player is busy (a puzzle is unsolved, or Neovim is not in normal mode). Nothing was shown.", 0)
+  -- over an unsolved puzzle the float opens only beside the client, which takes no focus
+  if not (beside or (normal and not unsolved)) or vim.fn.getcmdwintype() ~= "" then
+    error("The player is busy (in an unsolved puzzle, or Neovim is not in normal mode). Nothing was shown.", 0)
   end
   local _, puzzle, stamp = latest()
   if stamp.attempt ~= params.stamp.attempt then
@@ -241,7 +281,7 @@ function methods.show(params)
   end
   close_float()
 
-  local lines = { "puzzle: " .. puzzle.title, "your keys: " .. params.yours, "suggested: " .. params.count, "", params.keys, "" }
+  local lines = { "puzzle: " .. puzzle.title, "your keys: " .. params.yours .. (unsolved and " so far" or ""), "suggested: " .. params.count, "", params.keys, "" }
   vim.list_extend(lines, { "tested with your settings, not your key mappings", "" })
   vim.list_extend(lines, vim.split(params.explanation, "\n", { plain = true }))
   local buf = vim.api.nvim_create_buf(false, true)
@@ -301,17 +341,21 @@ function M.open()
   if vim.fn.executable(M.node) ~= 1 then
     return vim.notify(missing, vim.log.levels.ERROR)
   end
-  local session = require("tap.session")
-  local running = session.current
-  local unsolved = running and not running.solved
   -- a log that cannot be read does not say that nothing was solved
   local readable, attempt = pcall(newest_attempt)
-  if unsolved or (readable and not (attempt and find_puzzle(attempt.puzzle_id))) then
-    local message = "tap: solve a puzzle first, then the coach looks for a shorter way"
-    if unsolved then
-      message = message .. "; " .. session.missing(running)
-    end
-    return vim.notify(message, vim.log.levels.WARN)
+  if not open_session() and readable and not (attempt and find_puzzle(attempt.puzzle_id)) then
+    return vim.notify("tap: open a puzzle with :Tap first, then ask the coach", vim.log.levels.WARN)
+  end
+  -- a split that is already here is asked again: an empty line does that in the client
+  if
+    terminal
+    and vim.api.nvim_win_is_valid(terminal.win)
+    and vim.api.nvim_win_get_tabpage(terminal.win) == vim.api.nvim_get_current_tabpage()
+    and vim.api.nvim_win_get_buf(terminal.win) == terminal.buf
+    and vim.fn.jobwait({ terminal.job }, 0)[1] == -1
+  then
+    vim.api.nvim_set_current_win(terminal.win)
+    return vim.fn.chansend(terminal.job, "\r")
   end
   local buf = vim.api.nvim_create_buf(false, true)
   -- a split of the whole tab page also works from a float
@@ -324,7 +368,7 @@ function M.open()
   end
   vim.wo[win][0].winbar = " coach: i to type a question, q closes the suggestion"
   vim.keymap.set("n", "q", close_float, { buffer = buf, nowait = true })
-  terminal = { win = win, buf = buf }
+  terminal = { win = win, buf = buf, job = job }
 end
 
 return M

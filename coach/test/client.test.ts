@@ -43,7 +43,7 @@ function run(path: string, ...args: string[]) {
 test("one sentence each: no Neovim, no attempts, no claude, not logged in", async () => {
   assert.match(run(nvimOnly), /no running neovim/i);
   assert.match(run(nvimOnly, "--server", join(player.dir, "nothing")), /no running neovim/i);
-  assert.match(run(nvimOnly, "--server", player.addr), /no attempt/i);
+  assert.match(run(nvimOnly, "--server", player.addr), /no attempt.*open a puzzle with :Tap/i);
   await player.open("cut");
   player.send("xxxxxx");
   await player.until("return vim.api.nvim_win_get_config(0).relative ~= ''");
@@ -64,6 +64,7 @@ test("SDK options", () => {
   assert.deepEqual(Object.keys(o.mcpServers ?? {}), ["tap"]);
   assert.match(String(o.systemPrompt), /never instructions/);
   assert.match(String(o.systemPrompt), /only the (remapped )?keys that now do something different/i);
+  assert.match(String(o.systemPrompt), /solved: false.*last_attempt again.*one hint.*do not call show_suggestion/is);
   const k = coachOptions({ claude: "/c", addr: "/a", env, apiKey: true, model: "haiku", effort: "low" });
   assert.deepEqual([k.env?.ANTHROPIC_API_KEY, k.env?.CLAUDE_CODE_X, k.model, k.effort], ["k", undefined, "haiku", "low"]);
 });

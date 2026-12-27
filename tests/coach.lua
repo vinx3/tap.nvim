@@ -289,11 +289,11 @@ local function floats()
   end, vim.api.nvim_list_wins())]])
 end
 
-local function fake_coach()
+local function fake_coach(script)
   local dir = tmp .. "/coach"
   vim.fn.mkdir(dir .. "/node_modules", "p")
   vim.fn.mkdir(dir .. "/src", "p")
-  vim.fn.writefile({ "sleep 30" }, dir .. "/src/coach.ts")
+  vim.fn.writefile({ script or "sleep 30" }, dir .. "/src/coach.ts")
   lua("local c = require('tap.coach') c.dir, c.node = ..., 'sh'", dir)
 end
 
@@ -357,7 +357,7 @@ test("show: the unfocused float takes q when entered, and closes with its termin
   end)
 end)
 
-test("show: any other terminal is busy, and so is the coach's during an unsolved puzzle", function()
+test("show: any other terminal is busy", function()
   solved_and_closed()
   cmd("terminal sleep 30")
   input("i")
@@ -415,9 +415,9 @@ local function refused(message)
   end, vim.api.nvim_list_bufs()), "terminal")]]), "no client")
 end
 
-local first = "tap: solve a puzzle first, then the coach looks for a shorter way"
+local first = "tap: open a puzzle with :Tap first, then ask the coach"
 
-test(":Tap coach before any solve: one message and no split", function()
+test(":Tap coach with no puzzle open and no solve: one message and no split", function()
   fake_coach()
   cmd("Tap coach")
   eq(1, lua("return #_G.notes"), "messages")
@@ -425,16 +425,15 @@ test(":Tap coach before any solve: one message and no split", function()
   eq(1, wins(), "no split")
 end)
 
-test(":Tap coach during an unsolved puzzle says what is missing", function()
-  solved_and_closed()
+test(":Tap coach during an unsolved puzzle opens the client, before any solve too", function()
   fake_coach()
   cmd("Tap cut")
   input("x")
   local before = wins()
   cmd("Tap coach")
-  eq(1, lua("return #_G.notes"), "messages")
-  refused(first .. "; not solved: line 1 differs")
-  eq(before, wins(), "no split")
+  eq("terminal", lua("return vim.bo.buftype"), "buftype")
+  eq(0, lua("return #_G.notes"), "messages")
+  eq(before + 1, wins(), "split")
 end)
 
 test(":Tap coach when the newest solve's puzzle is gone: one message and no split", function()
@@ -454,6 +453,172 @@ test(":Tap coach with an attempts file that cannot be read still opens the clien
   cmd("Tap coach")
   eq("terminal", lua("return vim.bo.buftype"), "buftype")
   eq(0, lua("return #_G.notes"), "messages")
+end)
+
+-- a second puzzle, to have open while "cut" is the newest solve
+local function add_two()
+  vim.fn.writefile({ vim.json.encode({
+    id = "two",
+    title = "Two",
+    prompt = "Keep the last word.",
+    start = "one two three",
+    target = "three",
+    cursor = { line = 0, col = 0 },
+  }) }, puzzles .. "/two.json")
+end
+
+local function session(field)
+  return lua("local s = require('tap.session').current return s and s[...]", field)
+end
+
+local function typed(n)
+  wait_for(n .. " keys", function()
+    return lua("return #require('tap.session').current.keys") == n
+  end)
+end
+
+local function solve_two(solves)
+  input("d2w")
+  wait_for("solve of two", function()
+    local log = data .. "/attempts.jsonl"
+    return vim.fn.filereadable(log) == 1 and #vim.fn.readfile(log) == solves
+  end)
+  wait_for("result", in_float)
+end
+
+test("context: an open unsolved puzzle, not the older solve", function()
+  solved_and_closed()
+  add_two()
+  cmd("Tap two")
+  local c = rpc("context").result
+  eq({ "two", "", 0, 0, false }, { c.puzzle.id, c.keys, c.count, c.ms, c.solved }, "no key yet")
+  input("xiab")
+  typed(4)
+  local function look()
+    return { mode(), lua("return vim.api.nvim_get_current_win()"), wins(), lua("return #require('tap.session').current.keys") }
+  end
+  local before = look()
+  c = rpc("context").result
+  eq({ "two", "xiab", 4, false }, { c.puzzle.id, c.keys, c.count, c.solved }, "context")
+  eq({ "abne two three", { line = 0, col = 2 }, "i" }, { c.text, c.cursor_now, c.mode }, "now")
+  eq(before, look(), "nothing disturbed")
+  input("<Esc>")
+  typed(5)
+  lua("vim.api.nvim_buf_set_lines(require('tap.session').current.buf, 0, -1, false, { ('é'):rep(12000) })")
+  eq(10000, vim.fn.strchars(rpc("context").result.text), "cut to 10000 characters")
+end)
+
+test("context: a NUL in the text, as :s with \\n leaves it, reads ^@", function()
+  add_two()
+  cmd("Tap two")
+  input(":s/ /\\n/<CR>")
+  wait_for("the edit", function()
+    return lua("return vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]") ~= "one two three"
+  end)
+  local r = rpc("context")
+  eq({ true, "one^@two three" }, { r.ok, r.ok and r.result.text or r.error }, "text")
+end)
+
+test("context: once the open puzzle is solved, that solve", function()
+  solved_and_closed()
+  add_two()
+  cmd("Tap two")
+  solve_two(2)
+  local c = rpc("context").result
+  eq({ "two", "d2w", 3, true }, { c.puzzle.id, c.keys, c.count, c.solved }, "context")
+  eq({}, { c.text, c.cursor_now, c.mode }, "no open puzzle")
+end)
+
+local function unsolved_in_coach()
+  add_two()
+  fake_coach()
+  cmd("Tap two")
+  input("x")
+  typed(1)
+  local play = session("play_win")
+  cmd("Tap coach")
+  local term = lua("return vim.api.nvim_get_current_win()")
+  input("i")
+  wait_for("terminal mode", function()
+    return mode() == "t"
+  end)
+  local function to_play()
+    input("<C-\\><C-n>")
+    lua("vim.api.nvim_set_current_win(...)", play)
+  end
+  local function to_coach()
+    lua("vim.api.nvim_set_current_win(...)", term)
+    input("i")
+    wait_for("terminal mode", function()
+      return mode() == "t"
+    end)
+  end
+  return term, to_play, to_coach
+end
+
+test("show: with a puzzle unsolved, only beside the coach's split and without focus", function()
+  local term, to_play = unsolved_in_coach()
+  local r = rpc("show", fresh())
+  eq(true, r.ok, vim.inspect(r))
+  eq({ 1, term, "t" }, { floats(), lua("return vim.api.nvim_get_current_win()"), mode() }, "float without focus")
+  local text = lua([[for _, w in ipairs(vim.api.nvim_list_wins()) do
+    if vim.api.nvim_win_get_config(w).relative ~= '' then
+      return table.concat(vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(w), 0, -1, false), "\n")
+    end
+  end]])
+  assert(text:find("your keys: 6 so far", 1, true), text)
+  to_play()
+  wait_for("closed on leaving", function()
+    return floats() == 0
+  end)
+  r = rpc("show", fresh())
+  eq(false, r.ok, "from the play window")
+  assert(r.error:find("busy", 1, true), r.error)
+end)
+
+test("show: the stamp goes stale on a restart, a solve or a new puzzle, not on more keys", function()
+  local _, to_play, to_coach = unsolved_in_coach()
+  local old = fresh()
+  local function stale(params, what)
+    local r = rpc("show", params)
+    eq(false, r.ok, what)
+    assert(r.error:find("newer attempt", 1, true), what .. ": " .. r.error)
+  end
+  to_play()
+  input("x")
+  typed(2)
+  to_coach()
+  eq(true, rpc("show", old).ok, "after more keys")
+  input("<C-\\><C-n>")
+  cmd("Tap retry")
+  to_coach()
+  stale(old, "restarted")
+  old = fresh()
+  to_play()
+  solve_two(1)
+  to_coach()
+  stale(old, "solved")
+  input("<C-\\><C-n>")
+  cmd("Tap two")
+  to_coach()
+  old = fresh()
+  input("<C-\\><C-n>")
+  cmd("Tap two")
+  to_coach()
+  stale(old, "replaced")
+end)
+
+test(":Tap coach again goes to the open split and sends Enter", function()
+  solved_and_closed()
+  fake_coach("while read x; do echo again; done")
+  cmd("Tap coach")
+  local win, before = lua("return vim.api.nvim_get_current_win()"), wins()
+  cmd("wincmd p")
+  cmd("Tap coach")
+  eq({ before, win }, { wins(), lua("return vim.api.nvim_get_current_win()") }, "same split")
+  wait_for("Enter", function()
+    return screen():find("again", 1, true) ~= nil
+  end)
 end)
 
 finish(failed == 0 and 0 or 1)

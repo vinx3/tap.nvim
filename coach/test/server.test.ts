@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -170,6 +170,60 @@ test("show_suggestion refuses after the puzzle changed", async () => {
   player.add(cut);
   assert.match(r.text, /puzzle changed/);
   assert.deepEqual(floats(), []);
+});
+
+const two = { id: "two", title: "Two", prompt: "Keep the last word.", start: "one two three", target: "three", cursor: { line: 0, col: 0 } };
+
+async function openTwo() {
+  player.add(two);
+  await player.open("two");
+  player.send("x");
+  await player.until("return #require('tap.session').current.keys == 1");
+}
+
+test("last_attempt gives the open unsolved puzzle, not the older solve", async () => {
+  await openTwo();
+  const a = JSON.parse((await call("last_attempt")).text);
+  assert.deepEqual(
+    [a.title, a.start, a.keys, a.count, a.solved, a.text, a.cursor_now, a.mode],
+    ["Two", two.start, "x", 1, false, "ne two three", { line: 0, col: 0 }, "n"],
+  );
+});
+
+test("show_suggestion with a puzzle unsolved refuses keys that do not solve it", async () => {
+  await call("last_attempt");
+  const r = await show("dw");
+  assert.match(r.text, /do not solve/);
+  assert.deepEqual(floats(), []);
+});
+
+test("show_suggestion with a puzzle unsolved needs only keys that solve, beside the coach's split", async () => {
+  mkdirSync(join(player.dir, "coach/node_modules"), { recursive: true });
+  mkdirSync(join(player.dir, "coach/src"), { recursive: true });
+  writeFileSync(join(player.dir, "coach/src/coach.ts"), "sleep 30\n");
+  player.lua(`local c = require('tap.coach') c.dir, c.node = '${player.dir}/coach', 'sh'`);
+  player.expr("execute('Tap coach')");
+  player.send("i");
+  await player.until("return vim.api.nvim_get_mode().mode == 't'");
+  await call("last_attempt");
+  const r = await show("dwdw");
+  assert.equal(r.text, "Shown in Neovim: 4 keys from the puzzle's start.");
+  assert.ok(floats()[0].includes("your keys: 1 so far"), floats()[0]);
+  player.send("<C-\\><C-n>");
+  player.expr("execute('close!')");
+  await player.until("return #vim.api.nvim_tabpage_list_wins(0) == 3");
+});
+
+test("last_attempt gives the solve once the open puzzle is solved", async () => {
+  await openTwo();
+  player.expr("execute('Tap retry')");
+  player.send("d2w");
+  await player.until("return require('tap.session').current.float_win ~= nil");
+  const a = JSON.parse((await call("last_attempt")).text);
+  assert.deepEqual([a.title, a.keys, a.count, a.solved, a.text], ["Two", "d2w", 3, true, undefined]);
+  player.send("q");
+  await player.until("return require('tap.session').current == nil");
+  await solve("xxxxxx");
 });
 
 test("a puzzle that is gone is a clear error", async () => {

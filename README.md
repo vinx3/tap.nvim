@@ -8,7 +8,7 @@ With lazy.nvim, from a local folder:
 
 ```lua
 {
-  dir = "~/Projects/vimtutor",
+  dir = "~/Projects/tap.nvim",
   name = "tap",
   cmd = "Tap",
   opts = {},
@@ -38,21 +38,27 @@ A puzzle is solved when the text matches and you are in normal mode. This is che
 The coach needs macOS (it uses `sandbox-exec`), Node 24, `nvim` and `claude` on your PATH,
 and a Claude Code login (`claude auth login`). Install it once with `cd coach && npm install`.
 
-`:Tap coach` needs a solved puzzle, and opens nothing while a puzzle is unsolved.
+The coach works on the puzzle you have open. While it is unsolved, it first gives a hint about the next step;
+ask for the full solution if you want it. With no puzzle open, it looks at your newest solve. Running `:Tap coach`
+again while its split is open goes there and asks again. To get back to the puzzle from the split, type `<C-w>p`
+in normal mode (`<C-\><C-n>` leaves typing). `<C-w>h` moves left too, but can land on the description or the
+target: from there `<C-w>j` or `<C-w>h` reaches your text.
+
 Run `:Tap coach` in Neovim, or in another terminal:
 
 ```
 node coach/src/coach.ts [--server addr] [--model name] [--effort level] [--api-key]
 ```
 
-The defaults are model `opus` and effort `medium`. `--api-key` uses `ANTHROPIC_API_KEY` instead of your login. It coaches your newest attempt, then answers questions. Enter on an empty line coaches the newest
-attempt again, Ctrl-C stops an answer, a second Ctrl-C or `exit` quits.
+The defaults are model `opus` and effort `medium`. `--api-key` uses `ANTHROPIC_API_KEY` instead of your login. It coaches the puzzle you are on, or your newest attempt, then answers questions. Enter on an empty line coaches
+again, Ctrl-C stops an answer, a second Ctrl-C or `exit` quits.
 
 A suggestion opens in a window in Neovim only after its keys were replayed in a sandbox and solved
-the puzzle in fewer keys than yours. `q` closes it. It is not shown while a puzzle is unsolved or
-Neovim is not in normal mode, or after you solved another puzzle or changed this one. While you are
-in the `:Tap coach` split, the window opens without taking the cursor, and closes with `q`, or
-when you leave or close that split.
+the puzzle (for a solved one, in fewer keys than yours). Its keys are typed from the puzzle's start, so
+`:Tap retry` before trying them on an unsolved puzzle. `q` closes it. It is not shown when Neovim is not in
+normal mode, or after you solved, restarted or replaced the puzzle or changed it. While a puzzle is unsolved
+it opens only while you are in the `:Tap coach` split. There the window opens without taking the cursor, and
+closes with `q`, or when you leave or close that split.
 The split opens in normal mode: press `i` to type a follow-up question.
 
 The sandbox blocks starting any program, the network, outside writes and reading your files. If it cannot start, nothing is replayed.
@@ -71,7 +77,8 @@ Everything is in `stdpath("data")/tap/` (usually `~/.local/share/nvim/tap/`):
 Solves of removed puzzles stay in the history.
 
 ## Privacy
-The coach sends the puzzle, your keys and your questions to Anthropic through your Claude login.
+The coach sends the puzzle, your keys and your questions to Anthropic through your Claude login. While a puzzle
+is unsolved, it also sends the puzzle's current text as you have edited it, with the cursor and mode.
 It also sends the list of built-in keys your config remaps, with their mappings' descriptions. Without the coach, nothing leaves your machine.
 
 ## Puzzles

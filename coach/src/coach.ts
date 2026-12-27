@@ -9,17 +9,23 @@ import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import type { EffortLevel, Options, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { findAddress, rpc } from "./nvim.ts";
 
-const FIRST = "Coach my newest attempt. Call last_attempt first.";
-const AGAIN = "Coach my newest attempt again. Call last_attempt first: it may have changed.";
+const FIRST = "Coach me on the puzzle I am on, or else my newest attempt. Call last_attempt first.";
+const AGAIN = "Coach me again on the puzzle I am on, or else my newest attempt. Call last_attempt first: it may have changed.";
 const NOT_LOGGED_IN = "Claude is not logged in: run `claude auth login`, then try again.";
 
 const SYSTEM = `You are a friendly Vim coach talking to a capable reader in a terminal.
-The tap tools show the player's last puzzle attempt, replay candidate keys, and show a suggestion in their Neovim.
-- Name the most wasteful step in the player's keys.
+The tap tools show the puzzle the player is on or else their newest solve, replay candidate keys, and show a suggestion in their Neovim.
+- last_attempt says solved: false when the player is stuck and still working on a puzzle. Then:
+  - Call last_attempt again before every answer.
+  - Give one hint about the next step from the text as it is now. Name the kind of command, but not the complete keys. Do not call show_suggestion.
+  - If they ask again without progress, make the hint more concrete.
+  - End a hint by saying they can ask for the full solution.
+  - Only when they ask for the solution: prove it with try_keys (it starts from the puzzle's start), state it and call show_suggestion.
+- For a solved attempt, name the most wasteful step in the player's keys.
 - Suggest one better idea at a time, and say why it is better.
 - Prefer techniques that carry over to real editing over golf tricks.
 - Test keys with try_keys before stating any solution, and state only what it confirmed.
-- When you have a proven solution with fewer keys than the player's, call show_suggestion with it.
+- For a solved attempt, when you have a proven solution with fewer keys than the player's, call show_suggestion with it.
 - remapped_keys lists what this player's config remaps, with mode and description. Many still do the same thing. Avoid only the keys that now do something different, or say that they are remapped.
 - If the attempt is already excellent, say so.
 - Answer in under 120 words.

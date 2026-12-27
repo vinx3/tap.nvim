@@ -404,4 +404,71 @@ test("after the puzzle, vim buffers and command-line windows keep which-key", fu
   input(":q<CR>")
 end)
 
+test("the coach split during a puzzle: not counted, then solve, retry and quit", function()
+  play("substitute")
+  lua([[
+    local tmp = ...
+    vim.fn.mkdir(tmp .. "/coach/node_modules", "p")
+    vim.fn.mkdir(tmp .. "/coach/src", "p")
+    vim.fn.writefile({ "sleep 30" }, tmp .. "/coach/src/coach.ts")
+    local c = require("tap.coach")
+    c.dir, c.node = tmp .. "/coach", "sh"
+    _G.notes = {}
+    vim.v.errmsg = ""
+  ]], tmp)
+  input(":Tap coach<CR>")
+  assert(poll(3000, function()
+    return lua("return vim.bo.buftype") == "terminal"
+  end), "no split")
+  input("i")
+  assert(poll(3000, function()
+    return lua("return vim.api.nvim_get_mode().mode") == "t"
+  end), "not typing in the split")
+  input("why xyz<CR>")
+  input("<C-\\><C-n>")
+  vim.wait(300)
+  local function where()
+    return lua([[
+      local s = require("tap.session").current
+      local win = vim.api.nvim_get_current_win()
+      return win == s.play_win and "play" or win == s.target_win and "target" or win == s.header_win and "header" or "other"
+    ]])
+  end
+  -- the two ways back that the README gives, each from the split
+  local split = lua("return vim.api.nvim_get_current_win()")
+  local function reaches(wanted, what)
+    poll(3000, function()
+      return where() == wanted
+    end)
+    eq(wanted, where(), what)
+  end
+  input("<C-w>p")
+  reaches("play", "back with <C-w>p")
+  eq({}, state().keys, "keys")
+  lua("vim.api.nvim_set_current_win(...)", split)
+  input("<C-w>h")
+  poll(3000, function()
+    return where() ~= "other"
+  end)
+  local landed = where()
+  io.write("     <C-w>h from the split goes to: " .. landed .. "\n")
+  input(landed == "header" and "<C-w>j" or landed == "target" and "<C-w>h" or "")
+  reaches("play", "back with <C-w>h")
+  eq({}, state().keys, "keys")
+  local before = #attempts()
+  type_keys(tokens(":%s/foo/bar/g<CR>"), 0)
+  assert(poll(3000, function()
+    return #attempts() > before
+  end), "not solved: " .. state().line)
+  input("r")
+  assert(poll(3000, function()
+    return lua("local s = require('tap.session').current return not s.solved and s.float_win == nil")
+  end), "no retry")
+  input(":Tap quit<CR>")
+  assert(poll(3000, function()
+    return lua("return require('tap.session').current == nil")
+  end), "no quit")
+  eq({ "", {} }, lua("return { vim.v.errmsg, _G.notes }"), "errors")
+end)
+
 finish(failed == 0 and 0 or 1)

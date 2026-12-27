@@ -46,6 +46,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 ```lua
 {
   "vinx3/tap.nvim",
+  url = "git@github.com:vinx3/tap.nvim.git", -- while the repo is private: needs access and an SSH key
   build = "cd coach && npm install", -- only the coach needs this
   cmd = "Tap",
   opts = {},
